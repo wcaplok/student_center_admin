@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, App, Avatar, Button, Card, Form, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, App, Avatar, Button, Card, Form, Input, Modal, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons';
 import AvatarUpload from '@/components/AvatarUpload';
@@ -8,7 +8,7 @@ import { useStore } from '@/store';
 import { api, body, errorMessage, roleLabels } from '@/services/academic';
 import type { Account, Role, StudentOption } from '@/services/academic';
 
-interface AccountInput { avatar?: string; username: string; email: string; role: Role; studentId?: string; branchIds?: string[]; classIds?: string[]; studentIds?: string[]; status: 'active' | 'inactive'; password?: string }
+interface AccountInput { avatar?: string; username: string; email: string; role: Role; studentId?: string; branchIds?: string[]; classIds?: string[]; studentIds?: string[]; canGrade?: boolean; status: 'active' | 'inactive'; password?: string }
 export default observer(function Accounts() {
   const { UserStore } = useStore();
   const { message, modal } = App.useApp();
@@ -93,6 +93,7 @@ export default observer(function Accounts() {
           options={branches.map(row => ({ value: row.id, label: row.name, disabled: !row.active }))} /></Form.Item>}
         {role === 'assistant' && <Form.Item name="classIds" label="Assigned classes"><Select mode="multiple" optionFilterProp="label"
           options={classes.map(row => ({ value: row.id, label: row.name, disabled: !row.active }))} /></Form.Item>}
+        {role === 'assistant' && <Form.Item name="canGrade" label="Allow grading in assigned classes" valuePropName="checked"><Switch /></Form.Item>}
         {role === 'parent' && <Form.Item name="studentIds" label="Confirmed children" extra="Confirm the guardian relationship before saving.">
           <Select mode="multiple" optionFilterProp="label" options={students.map(row => ({ value: row.id, label: `${row.studentCode} · ${row.fullName}` }))} /></Form.Item>}
         <Form.Item name="status" label="Status" rules={[{ required: true }]}><Select disabled={isSelf} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Disabled' }]} /></Form.Item>

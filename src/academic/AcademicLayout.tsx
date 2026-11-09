@@ -18,10 +18,16 @@ export default observer(function AcademicLayout() {
   const navigation = useMemo<CoRouteObject[]>(() => role === 'student' ? [
     { path: '/my-profile', meta: { title: 'My student profile', icon: <ReadOutlined /> } },
     { path: '/center', meta: { title: 'Learning center', icon: <TeamOutlined /> } },
+    { path: '/learning-requests', meta: { title: 'Leave & makeup', icon: <ReadOutlined /> } },
+    { path: '/study', meta: { title: 'Assignments & quizzes', icon: <ReadOutlined /> } },
+    { path: '/finance', meta: { title: 'Tuition & payments', icon: <ReadOutlined /> } },
   ] : [
     ...(['admin', 'teacher'].includes(role || '') ? [{ path: '/dashboard', meta: { title: 'Overview', icon: <DashboardOutlined /> } }] : []),
     { path: '/students', meta: { title: role === 'parent' ? 'My children' : 'Students', icon: <TeamOutlined /> } },
     { path: '/center', meta: { title: 'Learning center', icon: <ReadOutlined /> } },
+    { path: '/learning-requests', meta: { title: 'Leave & makeup', icon: <ReadOutlined /> } },
+    { path: '/study', meta: { title: 'Assignments & quizzes', icon: <ReadOutlined /> } },
+    ...(['admin', 'manager', 'parent'].includes(role || '') ? [{ path: '/finance', meta: { title: 'Tuition & payments', icon: <ReadOutlined /> } }] : []),
     ...(role === 'admin' ? [{ path: '/system', meta: { title: 'Administration', icon: <SettingOutlined /> }, children: [
       { path: '/system/user', meta: { title: 'Accounts & access', icon: <UserOutlined /> } },
       { path: '/system/role', meta: { title: 'Roles & permissions', icon: <LockOutlined /> } },

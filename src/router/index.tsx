@@ -9,6 +9,9 @@ const MyProfile = lazy(() => import('@/academic/MyProfile'));
 const Accounts = lazy(() => import('@/academic/Accounts'));
 const Roles = lazy(() => import('@/academic/Roles'));
 const Center = lazy(() => import('@/academic/Center'));
+const LearningRequests = lazy(() => import('@/academic/LearningRequests'));
+const Study = lazy(() => import('@/academic/Study'));
+const Finance = lazy(() => import('@/academic/Finance'));
 const AccountProfile = lazy(() => import('@/academic/AccountProfile'));
 const NotFound = lazy(() => import('@/pages/Error/404'));
 const routes: RouteObject[] = [
@@ -18,6 +21,9 @@ const routes: RouteObject[] = [
     { path: 'dashboard', element: <RoleGuard roles={['admin', 'teacher']}><Dashboard /></RoleGuard> },
     { path: 'students', element: <RoleGuard roles={['admin', 'teacher', 'manager', 'assistant', 'parent']}><Students /></RoleGuard> },
     { path: 'center', element: <RoleGuard roles={['admin', 'teacher', 'student', 'manager', 'assistant', 'parent']}><Center /></RoleGuard> },
+    { path: 'learning-requests', element: <LearningRequests /> },
+    { path: 'study', element: <Study /> },
+    { path: 'finance', element: <RoleGuard roles={['admin', 'manager', 'parent', 'student']}><Finance /></RoleGuard> },
     { path: 'my-profile', element: <RoleGuard roles={['student']}><MyProfile /></RoleGuard> },
     { path: 'system/user', element: <RoleGuard roles={['admin']}><Accounts /></RoleGuard> },
     { path: 'system/role', element: <RoleGuard roles={['admin']}><Roles /></RoleGuard> },

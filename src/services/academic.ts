@@ -21,6 +21,7 @@ export interface Student {
 }
 export type StudentInput = Omit<Student, 'id' | 'createdAt' | 'updatedAt'>;
 export interface Account {
+  canGrade: boolean;
   branchIds: string[];
   classIds: string[];
   studentIds: string[];

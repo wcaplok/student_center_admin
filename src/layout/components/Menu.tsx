@@ -128,7 +128,7 @@ const Menu = observer(({ collapsed = false, ...props }: IProps) => {
         };
 
         if (ConfigStore.getComponentPosition('MENU') === 'MIX') {
-            if (mode === 'horizontal') {
+            if (mode === 'inline') {
                 return menuItems.map(item => ({
                     key: item.key,
                     label: t(`${item.label}`),
@@ -136,7 +136,7 @@ const Menu = observer(({ collapsed = false, ...props }: IProps) => {
                     className: parentKey === item.key ? 'ant-menu-item-selected' : ''
                 }));
             }
-            if (mode === 'inline') {
+            if (mode === 'horizontal') {
                 // 找到当前路径所在的根菜单项
                 const currentRoot = findRootMenuItem(menuItems, currentPath);
                 if (!currentRoot) return menuItems.map(translateMenuItem);

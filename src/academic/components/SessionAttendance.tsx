@@ -3,7 +3,7 @@ import { Alert, Button, Input, InputNumber, Modal, Select, Space, Table, Tag, Ty
 import { api, body, errorMessage } from '@/services/academic';
 
 const labels = { unmarked: 'Not marked', present: 'Present', late: 'Late', excused: 'Excused absence', absent: 'Unexcused absence' };
-type Entry = { studentId: string; name: string; status: keyof typeof labels; lateMinutes: number | null; note: string };
+type Entry = { studentId: string; name: string; status: keyof typeof labels; lateMinutes: number | null; note: string; makeupBookingId?: string | null; leaveReason?: string | null; makeupStatus?: string | null };
 type Attendance = { version?: number; finalizedAt: string | null; taughtContent: string; entries: Entry[]; canEdit: boolean };
 
 export default function SessionAttendance({ sessionId, topic, onClose }: { sessionId: string; topic: string; onClose: () => void }) {
@@ -61,7 +61,9 @@ export default function SessionAttendance({ sessionId, topic, onClose }: { sessi
         readOnly={!editable} onChange={event => setAttendance({ ...attendance, taughtContent: event.target.value })} />
       <Table<Entry> size="small" pagination={false} rowKey="studentId" dataSource={attendance.entries} scroll={{ x: 'max-content' }}
         columns={[
-          { title: 'Student', dataIndex: 'name' },
+          { title: 'Student', render: (_, row) => <>{row.name}{row.makeupBookingId && <Tag color="blue">Makeup</Tag>}
+            {row.leaveReason && <div><Tag color="orange">Leave approved</Tag>{row.leaveReason}</div>}
+            {row.makeupStatus && <div><Tag color={row.makeupStatus === 'completed' ? 'green' : 'blue'}>Makeup {row.makeupStatus}</Tag></div>}</> },
           { title: 'Status', render: (_, row) => attendance.canEdit ? <Select aria-label={`Attendance for ${row.name}`} value={row.status}
             disabled={!editable} style={{ minWidth: 165 }}
             options={Object.entries(labels).map(([value, label]) => ({ value, label }))}
