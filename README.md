@@ -1,4 +1,4 @@
-# Student Admin frontend
+# student_center_admin
 
 React, TypeScript, Ant Design, and Vite. Requires Node.js 22+.
 
