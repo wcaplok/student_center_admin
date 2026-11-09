@@ -1,0 +1,43 @@
+import { useEffect, useState } from 'react';
+import { App, Button, Card, Descriptions, Form, Input, Tag, Typography } from 'antd';
+import { observer } from 'mobx-react-lite';
+import { useStore } from '@/store';
+import { api, body, errorMessage, roleLabels } from '@/services/academic';
+import type { Role } from '@/services/academic';
+import type { UserInfo } from '@/services/auth';
+import AvatarUpload from '@/components/AvatarUpload';
+
+export default observer(function AccountProfile() {
+  const { UserStore } = useStore();
+  const { message } = App.useApp();
+  const [saving, setSaving] = useState(false);
+  const user = UserStore.userInfo;
+  const [avatar, setAvatar] = useState(user?.avatar || '');
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  useEffect(() => { setAvatar(user?.avatar || ''); }, [user?.avatar]);
+  const saveAvatar = async () => {
+    setAvatarSaving(true);
+    try {
+      const current = await api<UserInfo>('/api/auth/avatar', { method: 'PUT', body: body({ avatar }) });
+      UserStore.setUserInfo({ ...current, accessToken: UserStore.userInfo?.accessToken || '' });
+      message.success('Avatar saved');
+    } catch (error) { message.error(errorMessage(error)); }
+    finally { setAvatarSaving(false); }
+  };
+  const save = async (values: { oldPassword: string; newPassword: string }) => {
+    setSaving(true);
+    try { await api('/api/auth/change-password', { method: 'POST', body: body(values) }); message.success('Password changed. Please sign in again.'); window.dispatchEvent(new Event('session-expired')); }
+    catch (error) { message.error(errorMessage(error)); }
+    finally { setSaving(false); }
+  };
+  return <div className="academic-page"><Typography.Title level={2}>My account</Typography.Title>
+    <Card title="Avatar"><AvatarUpload value={avatar} onChange={setAvatar} disabled={avatarSaving} /><Button type="primary" style={{ marginTop: 16 }} disabled={avatar === (user?.avatar || '')} loading={avatarSaving} onClick={saveAvatar}>Save avatar</Button><Button style={{ marginLeft: 8 }} disabled={avatarSaving || avatar === (user?.avatar || '')} onClick={() => setAvatar(user?.avatar || '')}>Discard changes</Button></Card>
+    <Card title="Account details"><Descriptions column={{ xs: 1, sm: 2 }}><Descriptions.Item label="Username">{user?.username}</Descriptions.Item><Descriptions.Item label="Email">{user?.email}</Descriptions.Item><Descriptions.Item label="Role"><Tag color="blue">{roleLabels[user?.roles[0] as Role]}</Tag></Descriptions.Item></Descriptions></Card>
+    <Card title="Change password"><Form layout="vertical" onFinish={save} style={{ maxWidth: 420 }}>
+      <Form.Item name="oldPassword" label="Current password" rules={[{ required: true }]}><Input.Password autoComplete="current-password" maxLength={128} /></Form.Item>
+      <Form.Item name="newPassword" label="New password" rules={[{ required: true }, { min: 8, max: 128 }]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
+      <Form.Item name="confirmPassword" label="Confirm new password" dependencies={['newPassword']} rules={[{ required: true }, ({ getFieldValue }) => ({ validator: (_, value) => value === getFieldValue('newPassword') ? Promise.resolve() : Promise.reject(new Error('Passwords do not match')) })]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
+      <Button type="primary" htmlType="submit" loading={saving}>Change password</Button><Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>Changing your password signs out all your sessions.</Typography.Paragraph>
+    </Form></Card>
+  </div>;
+});

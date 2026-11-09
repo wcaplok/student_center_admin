@@ -1,0 +1,21 @@
+@import './styles/theme.css';
+@import './styles/antd-override.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 基础样式 */
+body {
+  /* background-color: var(--bg-primary); */
+  /* color: var(--text-primary); */
+  overflow: hidden;
+}
+
+/* 通用过渡效果 */
+* {
+  transition-property: color, background-color, border-color;
+  transition-duration: 200ms;
+}
+
+
