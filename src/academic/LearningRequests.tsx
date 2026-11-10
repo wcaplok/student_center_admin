@@ -3,6 +3,8 @@ import { Alert, App, Button, Card, Form, Input, Modal, Select, Space, Table, Tab
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/store';
 import { api, body, errorMessage, type Student } from '@/services/academic';
+import { canAttendSession, type Enrollment } from '@/services/enrollments';
+import EnrollmentChanges from './components/EnrollmentChanges';
 
 interface Session { id: string; classId: string; topic: string; startsAt: string; active: boolean }
 interface Request {
@@ -39,7 +41,7 @@ export default observer(function LearningRequests() {
   const [targetSessionId, setTargetSessionId] = useState<string>();
   const [form] = Form.useForm();
   const studentId = Form.useWatch('studentId', form);
-  const [enrollments, setEnrollments] = useState<{ classId: string; studentId: string; active: boolean }[]>([]);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [confirmBooking, setConfirmBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
@@ -108,6 +110,9 @@ export default observer(function LearningRequests() {
     {error ? <Alert type="error" showIcon message={error} /> : <Card>
       <Tabs items={[
         { key: 'leave', label: 'Leave requests', children: <Table<Request> rowKey="id" loading={loading} dataSource={requests} columns={requestColumns} scroll={{ x: 'max-content' }} /> },
+        ...(['admin', 'manager', 'parent', 'student'].includes(role || '') ? [{
+          key: 'enrollment-changes', label: 'Study breaks & withdrawal', children: <EnrollmentChanges revision={revision} onChanged={() => setRevision(value => value + 1)} />,
+        }] : []),
         ...(family ? [{ key: 'absences', label: 'Makeup eligibility', children: <Table<Absence>
           rowKey={row => `${row.sourceSessionId}:${row.studentId}`} loading={loading} dataSource={absences} scroll={{ x: 'max-content' }}
           columns={[{ title: 'Student', dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
@@ -133,7 +138,7 @@ export default observer(function LearningRequests() {
           options={students.map(row => ({ value: row.id, label: row.fullName }))} /></Form.Item>
         <Form.Item label="Session" name="sessionId" rules={[{ required: true }]}><Select showSearch optionFilterProp="label" disabled={!studentId}
           options={sessions.filter(row => row.active && Date.parse(row.startsAt) > Date.now() &&
-            enrollments.some(entry => entry.active && entry.studentId === studentId && entry.classId === row.classId))
+            enrollments.some(entry => canAttendSession(entry, row.startsAt) && entry.studentId === studentId && entry.classId === row.classId))
             .map(row => ({ value: row.id, label: `${row.topic} · ${new Date(row.startsAt).toLocaleString()}` }))} /></Form.Item>
         <Form.Item label="Reason" name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
       </Form>

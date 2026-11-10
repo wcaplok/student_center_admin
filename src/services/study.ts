@@ -27,6 +27,7 @@ export interface Quiz {
 export interface QuizAttempt {
   id: string; quizId: string; title: string; studentId: string; studentName: string; revision: number;
   endsAt: string; submittedAt: string | null; serverTime: string; score: number | null; maxScore: number;
+  endedReason?: string | null;
   questions: QuizQuestion[]; answers: { questionId: string; optionIds: string[] }[];
 }
 export const dateInput = (value: string) => {

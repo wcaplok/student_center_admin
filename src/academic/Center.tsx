@@ -108,7 +108,11 @@ export default function Center() {
       return field.source ? data[field.source]?.find(item => item.id === value)?.name ?? '—' : value;
     },
   }));
-  columns.push({ title: 'Status', key: 'active', render: (_, row) => <Tag color={row.active ? 'green' : undefined}>{row.active ? 'Active' : 'Archived'}</Tag> });
+  columns.push({ title: 'Status', key: 'active', render: (_, row) => {
+    const status = key === 'enrollments' && row.status ? String(row.status) : row.active ? 'active' : 'archived';
+    return <Tag color={status === 'active' ? 'green' : status === 'paused' ? 'orange' : undefined}>
+      {status.charAt(0).toUpperCase() + status.slice(1)}</Tag>;
+  } });
   if (canManage || key === 'sessions') columns.push({
     title: 'Actions', key: 'actions', render: (_, row) => <Space>
       {key === 'sessions' && <Button onClick={() => setAttendanceSession(row)}>Attendance</Button>}

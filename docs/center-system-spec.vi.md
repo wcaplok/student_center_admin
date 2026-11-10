@@ -11,7 +11,7 @@ Trung tâm quản lý nhiều cơ sở, nhiều môn và nhiều lớp. Một h�
 - **Một app mobile** phục vụ giáo viên, trợ giảng, phụ huynh và học sinh. Trang chủ và thao tác thay đổi theo quyền của tài khoản.
 - **Kênh thông báo** gồm hộp thư dùng chung trên web và app, push trên app, Zalo dành cho phụ huynh.
 
-Repo hiện có Backend Node.js và Web React, TypeScript, Ant Design chạy riêng. Backend hiện lưu JSON và phiên đăng nhập trong bộ nhớ. Ứng dụng mobile sẽ nằm trong repo Git riêng và gọi chung API. Trước khi vận hành thực tế, đề xuất lưu dữ liệu nghiệp vụ trong cơ sở dữ liệu giao dịch và lưu phiên bền vững. Đặc tả viết bằng tiếng Việt, giao diện hiện hữu theo thiết kế và ngôn ngữ tiếng Anh của dự án.
+Repo hiện có Backend Node.js và Web React, TypeScript, Ant Design chạy riêng. Cập nhật triển khai 10/11/2026: Backend có SQLite tương thích và adapter PostgreSQL lưu snapshot JSONB, dữ liệu và phiên được lưu bền; chọn PostgreSQL khi cấu hình DATABASE_URL. Server PostgreSQL ngoài chưa được xác nhận kết nối. Ứng dụng mobile sẽ nằm trong repo Git riêng và gọi chung API. Trước khi vận hành thực tế cần kiểm chứng migration, backup/restore, phân quyền và tải trên môi trường triển khai. Xem ../PROGRESS.md để biết trạng thái thực hiện và ../TASKS.md để theo dõi phần còn lại; các mục dưới đây mô tả yêu cầu sản phẩm, không tự xác nhận đã hoàn thành. Đặc tả viết bằng tiếng Việt, giao diện hiện hữu theo thiết kế và ngôn ngữ tiếng Anh của dự án.
 
 ## 2. Vai trò và phạm vi dữ liệu
 

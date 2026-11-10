@@ -15,3 +15,7 @@ Application screens are in `src/academic/`; the explicit route table is `src/rou
 
 For production, serve `dist/` with an HTTPS web server and proxy `/api` to the backend (or configure a separate API origin at build time). This frontend uses hash routing.
 
+
+## Project control documents
+
+[PRD](PRD.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Rules](RULES.md) · [Tasks](TASKS.md) · [Progress](PROGRESS.md). Requirements and implementation status are tracked separately; update the affected documents after each work batch.

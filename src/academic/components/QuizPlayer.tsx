@@ -68,7 +68,7 @@ export default function QuizPlayer({ initial, studentId, onClose }: { initial: Q
     <Space direction="vertical" style={{ width: '100%' }}>
       <Typography.Text>{attempt.studentName}</Typography.Text>
       {attempt.submittedAt ? <Alert type="success" message={attempt.score === null ? 'Submitted · Results will be available after the quiz closes' :
-        `Score: ${attempt.score} / ${attempt.maxScore}`} /> :
+        `Score: ${attempt.score} / ${attempt.maxScore}`} description={attempt.endedReason || undefined} /> :
         <Alert type={seconds < 60 ? 'warning' : 'info'} message={`Time remaining: ${Math.floor(seconds / 60)}m ${seconds % 60}s`}
           description="Each answer is saved automatically. Keep this page open until the saved answer is confirmed." />}
       {error && <Alert type="error" message={error} action={pending && seconds > 0 ?
