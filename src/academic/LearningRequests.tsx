@@ -1,3 +1,4 @@
+import NotificationCenter from './components/NotificationCenter';
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Form, Input, Modal, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -13,7 +14,6 @@ interface Request {
 }
 interface Absence { studentId: string; sourceSessionId: string; studentName: string; sessionLabel: string }
 interface Booking extends Absence { id: string; targetLabel: string; targetSessionId: string; status: string; cancelReason?: string }
-interface Notification { id: string; message: string; readAt: string | null; createdAt: string }
 
 export default observer(function LearningRequests() {
   const { UserStore } = useStore();
@@ -24,7 +24,7 @@ export default observer(function LearningRequests() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [error, setError] = useState('');
@@ -49,14 +49,14 @@ export default observer(function LearningRequests() {
     const read = <T,>(path: string) => api<T>(`/api/v1/${path}`, { signal: controller.signal });
     setLoading(true); setError('');
     Promise.all([
-      read<Request[]>('leave-requests'), read<Booking[]>('makeup-bookings'), read<Notification[]>('notifications'),
+      read<Request[]>('leave-requests'), read<Booking[]>('makeup-bookings'),
       family ? read<Absence[]>('makeup-absences') : Promise.resolve([]),
       role === 'parent' ? api<{ list: Student[] }>('/api/students?pageSize=100', { signal: controller.signal }) : Promise.resolve({ list: [] }),
       role === 'parent' ? read<Session[]>('sessions') : Promise.resolve([]),
       role === 'parent' ? read<typeof enrollments>('enrollments') : Promise.resolve([]),
-    ]).then(([requests, bookings, notifications, absences, students, sessions, enrollments]) => {
+    ]).then(([requests, bookings, absences, students, sessions, enrollments]) => {
       if (controller.signal.aborted) return;
-      setRequests(requests); setBookings(bookings); setNotifications(notifications); setAbsences(absences);
+      setRequests(requests); setBookings(bookings); setAbsences(absences);
       setStudents(students.list); setSessions(sessions); setEnrollments(enrollments);
     }).catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
@@ -123,12 +123,7 @@ export default observer(function LearningRequests() {
             { title: 'Makeup session', dataIndex: 'targetLabel' }, { title: 'Status', render: (_, row) => <><Tag>{row.status}</Tag>{row.cancelReason}</> },
             { title: 'Actions', render: (_, row) => row.status === 'booked' && (family || ['admin', 'manager'].includes(role || '')) &&
               <Button disabled={busy} danger onClick={() => setConfirmBooking(row)}>Cancel booking</Button> }]} /> },
-        { key: 'notifications', label: `Notifications (${notifications.filter(row => !row.readAt).length})`, children: <Table<Notification>
-          rowKey="id" loading={loading} dataSource={notifications} columns={[
-            { title: 'Message', dataIndex: 'message' }, { title: 'Received', render: (_, row) => new Date(row.createdAt).toLocaleString() },
-            { title: 'Status', render: (_, row) => row.readAt ? 'Read' :
-              <Button disabled={busy} onClick={() => void mutate(`notifications/${row.id}/read`)}>Mark as read</Button> },
-          ]} /> },
+        { key: 'notifications', forceRender: true, label: 'Notifications (' + unreadCount + ')', children: <NotificationCenter onUnreadChange={setUnreadCount} /> },
       ]} />
     </Card>}
     <Modal title="Request leave for a session" open={requestOpen} confirmLoading={busy} onCancel={() => { if (!busy) setRequestOpen(false); }}

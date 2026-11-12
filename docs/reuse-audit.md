@@ -57,3 +57,9 @@ The existing quiz authoring Form.List and Ant Design modal/table patterns are re
 
 ## Billing integration — 2026-11-10
 Reuse the existing Finance ledger, Ant Design forms/tables/modals and tabs for class billing plans and preview/confirm. Generated charges flow into actual history/payment/adjustment actions; no template feature was removed or replaced. Scheduled generation and different proration policies remain deferred until center policy and operational controls are defined.
+
+## Notification-center integration — 2026-11-12
+The existing LearningRequests inbox table and read action are preserved inside NotificationCenter, with event/unread filters, preferences, scoped policy and delivery audit/retry tabs. Existing Ant Design form/table/modal patterns and theme are reused. No template source was removed; no standalone demo route was added. External providers remain deferred until real configuration and recipient mapping are available.
+
+## Reports — 2026-11-12
+Existing Ant Design Table, Statistic and filter patterns are integrated into the real scoped Reports API workflow. No legacy template feature was removed. Export and advanced comparative charts remain deferred until their indicators and server permission model are specified.
