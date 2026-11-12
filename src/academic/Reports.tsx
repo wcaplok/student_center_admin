@@ -18,14 +18,15 @@ export default function Reports() {
   const [filters, setFilters] = useState<Record<string,string>>({});
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState('');
+  const [optionsError, setOptionsError] = useState('');
   const [loading, setLoading] = useState(true);
   const [revision, refresh] = useState(0);
   useEffect(() => {
-    const controller = new AbortController();
-    api<Options>('/api/v1/reports/options', { signal: controller.signal }).then(setOptions)
-      .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); });
+    const controller = new AbortController(); setOptionsError('');
+    api<Options>('/api/v1/reports/options', { signal: controller.signal }).then(value => { if (!controller.signal.aborted) setOptions(value); })
+      .catch(error => { if (!controller.signal.aborted) { setOptions(null); setOptionsError(errorMessage(error)); } });
     return () => controller.abort();
-  }, []);
+  }, [revision]);
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError(''); setReport(null);
     const query = new URLSearchParams(Object.entries(filters).filter(([,value]) => !!value));
@@ -63,6 +64,7 @@ export default function Reports() {
         ? 'Finalized attendance only. Rate = present + late divided by all listed attendance entries, including excused absences and makeup attendance entries. Date filters use the session date.'
         : kind === 'learning' ? 'Latest submitted homework version per student/assignment; completed quiz attempts are listed separately. Only published grades and released quiz scores are shown. Dates filter submission time.'
         : 'Date filters select charges by due date. Totals show their current ledger balances, not cash flow within the date range. Voided charges are excluded from totals.'} />
+      {optionsError && <Alert type="error" message={"Report filters could not load: " + optionsError} />}
       {error && <Alert type="error" message={error} />}
       {report && <Space wrap size="large" style={{ marginBottom: 24 }}>{Object.entries(report.summary).map(([key,value]) =>
         <Statistic key={key} title={key === 'late' && kind === 'attendance' ? 'Late' : labels[key] ?? key} value={value ?? '—'}

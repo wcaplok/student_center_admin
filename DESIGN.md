@@ -30,3 +30,6 @@ Giữ tab Notifications hiện có trong Leave & makeup; tái sử dụng Ant De
 
 ## Reports
 Tái sử dụng bảng và Statistic cùng theme hiện hữu; form Apply/Clear và giải thích chỉ số ngay trên dữ liệu. Tài chính chỉ hiện tab khi API cho phép, backend vẫn chặn vai trò không phù hợp. Điểm chưa công bố có nhãn Awaiting publication; chỉ số không có mẫu số hiển thị dấu gạch. Empty/loading/error thể hiện rõ, không giữ bảng cũ khi truy vấn mới lỗi.
+
+## QA-01: Reports load/retry
+Lỗi danh sách bộ lọc phải hiển thị độc lập với lỗi tải báo cáo; Refresh tải lại cả hai. Không cập nhật state từ request đã abort. Việc tải dữ liệu thành công không được che mất lỗi bộ lọc.
