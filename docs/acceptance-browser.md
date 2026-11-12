@@ -1,0 +1,31 @@
+# QA-02 — Browser acceptance
+
+Ngày: 2026-11-12. Kiểm tra thủ công qua browser automation trên API/web riêng tại localhost, SQLite QA mới; mọi tài khoản, học sinh và số tiền bên dưới là dữ liệu giả. Không có dữ liệu production.
+
+## Kết quả quan sát trên web
+
+| Vai trò | Kết quả |
+| --- | --- |
+| Admin | Có Reports và tab Tuition & debt; thấy 3 khoản thu, tổng 600đ giả lập của 2 cơ sở |
+| Manager | Chuyên cần chỉ 2 học sinh lớp A, không có lớp B; công nợ 2 khoản, tổng 300đ |
+| Teacher | Chuyên cần 2 học sinh lớp A; published homework 8/10; không có tab công nợ. Mở trực tiếp /finance hiện Access denied |
+| Assistant | Chuyên cần 2 học sinh lớp A; không có menu/tab tài chính |
+| Parent | Chỉ một con: chuyên cần 1 entry, công nợ 200đ; Inbox 5 tin. Mark all as read đưa badge về 0 |
+| Student | Chỉ dữ liệu mình: chuyên cần 1 entry, công nợ 200đ; Inbox vẫn 5 unread sau khi Parent đã đọc toàn bộ |
+
+Đăng xuất bằng UI giữa các vai trò. Kết quả UI này bổ sung ma trận HTTP QA-01, không thay thế kiểm thử backend. Không xem ẩn menu là bằng chứng đủ cho authorization; backend đã có suite kiểm tra truy cập trực tiếp và thu hồi quyền.
+
+## Responsive và lỗi có kiểm soát
+
+- Reports tại viewport 390×844: document scrollWidth=390, bằng innerWidth; không tràn ngang toàn trang. Bảng có vùng cuộn riêng; chưa kiểm tra mọi thiết bị/trình duyệt.
+- Chỉ trong process QA, chặn /api/v1/reports/options bằng phản hồi 503, không sửa source ứng dụng. Refresh hiện rõ Report filters could not load, trong khi report attendance vẫn trả về entry và tổng đúng.
+- Gỡ lỗi 503, bấm Refresh: lỗi biến mất và tab Tuition & debt xuất hiện lại. Đây là kiểm chứng UI cho bản sửa options/retry của QA-01.
+- Viewport được reset sau kiểm tra. API/web QA đã dừng và dữ liệu giả được dọn. Không có thay đổi mã sản phẩm trong QA-02.
+
+## Ảnh kiểm chứng
+
+![Reports sau khi bộ lọc phục hồi, viewport 390×844](qa/reports-mobile.png)
+
+## Giới hạn còn lại
+
+Chưa nghiệm thu browser toàn bộ CRUD, camera/file upload, làm quiz khi mất mạng, hoặc mọi chiều màn hình. Chưa chạy mobile app, test tải, backup/restore môi trường thật, HTTPS hay provider Zalo/push/payment. Không ghi giai đoạn này là production-ready. Kết quả tự động gần nhất vẫn là QA-01: PostgreSQL 59/59, SQLite 55 pass +4 skip; không chạy lại chỉ vì thêm tài liệu/ảnh.
