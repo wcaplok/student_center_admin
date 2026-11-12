@@ -1,3 +1,4 @@
+import Billing from './components/Billing';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -9,7 +10,7 @@ interface Charge {
   dueDate: string; revision: number; total: number; paid: number; balance: number; refunded: number; status: string; overdue: boolean; canManage: boolean;
 }
 interface Payment { id: string; amount: number; method: string; reference: string; recordedAt: string; refunds: { id: string; amount: number; reason: string }[] }
-interface Detail extends Charge { payments: Payment[]; adjustments: { id: string; delta: number; reason: string; recordedAt: string }[] }
+interface Detail extends Charge { billing?: { planName: string; periodStart: string; periodEnd: string; mode: string; rate: number; units: number; baseAmount: number; discount: number; discountReason: string }; payments: Payment[]; adjustments: { id: string; delta: number; reason: string; recordedAt: string }[] }
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
 type Action = 'payment' | 'refund' | 'adjust' | 'edit' | 'void';
 
@@ -24,6 +25,7 @@ export default observer(function Finance() {
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [billing, setBilling] = useState(false);
   const [action, setAction] = useState<{ type: Action; paymentId?: string; maximum?: number } | null>(null);
   const [classes, setClasses] = useState<{ id: string; name: string; active: boolean }[]>([]);
   const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
@@ -65,6 +67,7 @@ export default observer(function Finance() {
     <div className="academic-heading"><div><Typography.Title level={2}>Tuition & payments</Typography.Title>
       <Typography.Text type="secondary">Track charges, confirmed payments and refunds in VND.</Typography.Text></div>
       <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
+        {staff && <Button disabled={loading || !!error} onClick={() => setBilling(true)}>Billing plans & generation</Button>}
         {staff && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setCreating(true); }}>Create charge</Button>}</Space>
     </div>
     {error ? <Alert type="error" message={error} /> : <>
@@ -82,6 +85,9 @@ export default observer(function Finance() {
         { title: 'Actions', render: (_, row) => <Button disabled={busy} onClick={() => void openDetail(row.id)}>View history</Button> },
       ]} /></Card>
     </>}
+    {billing && staff && <Modal open title="Billing plans & generation" width={1200} footer={null} onCancel={() => setBilling(false)}>
+      <Billing classes={classes} onGenerated={() => setRevision(value => value + 1)} />
+    </Modal>}
     <Modal title="Create tuition charge" open={creating} confirmLoading={busy} onCancel={() => { if (!busy) setCreating(false); }}
       onOk={() => form.submit()}>
       <Form form={form} layout="vertical" onFinish={async values => {
@@ -114,6 +120,9 @@ export default observer(function Finance() {
       </Space>}>
       {detail && <>
         <Typography.Paragraph>{detail.className} · Due {detail.dueDate} · Total {money(detail.total)} · Net paid {money(detail.paid)} · Outstanding {money(detail.balance)}</Typography.Paragraph>
+        {detail.billing && <Alert type="info" style={{ marginBottom: 16 }} message={detail.billing.planName + ' · ' + detail.billing.periodStart + ' – ' + detail.billing.periodEnd}
+          description={<>{detail.billing.mode === 'fixed_period' ? 'Fixed period' : 'Per scheduled session'} · {detail.billing.units} unit(s) × {money(detail.billing.rate)}
+            <br />Base {money(detail.billing.baseAmount)} · Discount {money(detail.billing.discount)} {detail.billing.discountReason}</>} />}
         <Typography.Title level={5}>Payments and refunds</Typography.Title>
         <Table<Payment> rowKey="id" dataSource={detail.payments} pagination={false} scroll={{ x: 'max-content' }} columns={[
           { title: 'Recorded', render: (_, row) => new Date(row.recordedAt).toLocaleString() }, { title: 'Method', dataIndex: 'method' },

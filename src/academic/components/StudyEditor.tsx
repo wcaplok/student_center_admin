@@ -1,3 +1,5 @@
+import QuestionFields from './QuestionFields';
+import QuestionBank from './QuestionBank';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Input, InputNumber, Modal, Select, Space, Switch } from 'antd';
 import { api, body, errorMessage } from '@/services/academic';
@@ -11,7 +13,9 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const watchedQuestions = Form.useWatch('questions', form) as { options?: string[] }[] | undefined;
+  const [bankOpen, setBankOpen] = useState(false);
+  const classId = Form.useWatch('classId', form) as string | undefined;
+  const watchedQuestions = Form.useWatch('questions', form) as { prompt?: string; options?: string[]; bankQuestionId?: string; bankRevision?: number }[] | undefined;
   useEffect(() => {
     const controller = new AbortController();
     form.resetFields(); setError('');
@@ -33,7 +37,7 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [existing, kind, form]);
-  return <Modal title={`${existing ? 'Edit' : 'Create'} ${kind === 'assignments' ? 'assignment' : 'quiz'} draft`}
+  return <><Modal title={`${existing ? 'Edit' : 'Create'} ${kind === 'assignments' ? 'assignment' : 'quiz'} draft`}
     open width={780} confirmLoading={busy} okButtonProps={{ disabled: loading }} onOk={() => form.submit()}
     onCancel={() => { if (!busy) onClose(); }}>
     {error && <Alert type="error" message={error} />}
@@ -67,32 +71,23 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
         <Form.Item name="resultRelease" label="Release results" rules={[{ required: true }]}><Select options={[
           { value: 'after_close', label: 'After the quiz closes' }, { value: 'immediate', label: 'After submission' },
         ]} /></Form.Item>
+        <Button style={{ marginBottom: 16 }} disabled={!classId || loading || busy || (watchedQuestions?.length ?? 0) >= 50}
+          onClick={() => setBankOpen(true)}>Choose from question bank</Button>
         <Form.List name="questions" rules={[{ validator: async (_, value) => { if (!value?.length) throw new Error('Add at least one question'); } }]}>
           {(fields, { add, remove }, { errors }) => <>
             {fields.map((field, questionIndex) => <div key={field.key} style={{ border: '1px solid var(--ant-color-border, #ddd)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
               <Space style={{ width: '100%', justifyContent: 'space-between' }}><strong>Question {questionIndex + 1}</strong>
                 <Button danger onClick={() => remove(field.name)}>Remove question</Button></Space>
-              <Form.Item name={[field.name, 'prompt']} label="Question" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={4000} /></Form.Item>
-              <Form.List name={[field.name, 'options']}>
-                {(choices, choiceActions) => <>
-                  {choices.map((choice, index) => <div key={choice.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                    <Form.Item name={choice.name} label={`Choice ${index + 1}`} rules={[{ required: true, whitespace: true }]} style={{ flex: 1, minWidth: 0 }}>
-                      <Input maxLength={1000} />
-                    </Form.Item>
-                    <Button style={{ marginTop: 30 }} disabled={choices.length <= 2} onClick={() => {
-                      choiceActions.remove(choice.name);
-                      form.setFieldValue(['questions', field.name, 'correctIndexes'], []);
-                    }}>Remove choice</Button>
-                  </div>)}
-                  <Button disabled={choices.length >= 8} onClick={() => choiceActions.add('')}>Add choice</Button>
-                </>}
-              </Form.List>
-              <Form.Item name={[field.name, 'multiple']} label="Multiple correct answers" valuePropName="checked"><Switch
-                onChange={() => form.setFieldValue(['questions', field.name, 'correctIndexes'], [])} /></Form.Item>
-              <Form.Item name={[field.name, 'correctIndexes']} label="Correct choices" rules={[{ required: true, type: 'array', min: 1 }]}>
-                <Select mode="multiple" options={(watchedQuestions?.[field.name]?.options ?? []).map((_, index) => ({ value: index, label: `Choice ${index + 1}` }))} />
-              </Form.Item>
-              <Form.Item name={[field.name, 'points']} label="Points" rules={[{ required: true }]}><InputNumber min={1} max={100} precision={0} /></Form.Item>
+              {watchedQuestions?.[field.name]?.bankQuestionId ? <>
+                <Form.Item name={[field.name, 'bankQuestionId']} hidden><Input /></Form.Item>
+                <Form.Item name={[field.name, 'bankRevision']} hidden><InputNumber /></Form.Item>
+                <Alert type="info" message={watchedQuestions[field.name].prompt} description="Selected from the bank. Saving checks this version and copies it into this quiz." />
+                <Button onClick={() => {
+                  const value = form.getFieldValue(['questions', field.name]);
+                  form.setFieldValue(['questions', field.name], { ...value, bankQuestionId: undefined, bankRevision: undefined });
+                }}>Edit as custom question</Button>
+              </> : <QuestionFields name={field.name} form={form} options={watchedQuestions?.[field.name]?.options ?? []} />}
+
             </div>)}
             <Button disabled={fields.length >= 50} onClick={() => add({ prompt: '', options: ['', '', '', ''], correctIndexes: [], multiple: false, points: 1 })}>Add question</Button>
             <Form.ErrorList errors={errors} />
@@ -100,5 +95,16 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
         </Form.List>
       </>}
     </Form>
-  </Modal>;
+  </Modal>
+    {bankOpen && classId && <Modal title="Choose a bank question" open width={1100} footer={null} onCancel={() => setBankOpen(false)}>
+      <QuestionBank classId={classId} onSelect={row => {
+        const current = form.getFieldValue('questions') ?? [];
+        if (current.length >= 50) return;
+        const empty = current.length === 1 && !current[0].prompt && !current[0].options?.some((value: string) => value?.trim());
+        const question = { ...row, bankQuestionId: row.id, bankRevision: row.revision };
+        form.setFieldValue('questions', [...(empty ? [] : current), question]);
+        setBankOpen(false);
+      }} />
+    </Modal>}
+  </>;
 }

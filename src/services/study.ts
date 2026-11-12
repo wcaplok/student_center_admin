@@ -47,3 +47,9 @@ export const downloadStudyFile = async (file: StudyFile) => {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+export interface BankQuestion {
+  id: string; revision: number; subjectId: string; subjectName: string; level: string; topic: string;
+  difficulty: 'easy' | 'medium' | 'hard'; prompt: string; options: string[]; correctIndexes: number[];
+  multiple: boolean; points: number; active: boolean; canEdit: boolean;
+}

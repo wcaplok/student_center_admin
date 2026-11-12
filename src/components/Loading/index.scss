@@ -1,7 +1,9 @@
+@use "sass:math";
+
 $ballSize: 10px;
 $containerSize: 100px;
 $n: 24;
-$pDeg: 360deg/$n;
+$pDeg: math.div(360deg, $n);
 $t:2s;
 $delay:2s;
 
@@ -36,18 +38,18 @@ $delay:2s;
             width: $ballSize;
             height: $ballSize;
 
-            margin-left: -($ballSize/2);
-            margin-right: -($ballSize/2);
+            margin-left: math.div(-$ballSize, 2);
+            margin-right: math.div(-$ballSize, 2);
             perspective: 70px;
             transform-style: preserve-3d;
 
-            transform-origin: center $containerSize / 2 + $ballSize/2;
+            transform-origin: center (math.div($containerSize, 2) + math.div($ballSize, 2));
 
             @for $i from 1 through $n {
                 &:nth-child(#{$i}) {
                     transform: rotate($pDeg * ( $i - 1 ));
                     &::after, &::before {
-                        animation-delay: -$delay /  $n * ( $i - 1 ) *6;
+                        animation-delay: math.div(-$delay, $n) * ( $i - 1 ) *6;
                     }
                 }
                     // animation: rotate#{$i} 1s linear infinite;

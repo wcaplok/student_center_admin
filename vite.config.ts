@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
       proxy: { '/api': { target: env.API_PROXY_TARGET || 'http://127.0.0.1:3000', changeOrigin: true } },
     },
     preview: { port: 4173, proxy: { '/api': { target: env.API_PROXY_TARGET || 'http://127.0.0.1:3000', changeOrigin: true } } },
+    css: { preprocessorOptions: { scss: { api: 'modern' }, sass: { api: 'modern' } } },
     build: { outDir: 'dist' },
   };
 });

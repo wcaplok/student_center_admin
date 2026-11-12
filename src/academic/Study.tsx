@@ -1,3 +1,4 @@
+import QuestionBank from './components/QuestionBank';
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Modal, Popconfirm, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -16,6 +17,7 @@ export default observer(function Study() {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [classes, setClasses] = useState<{ id: string; name: string; active: boolean }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [bankOpen, setBankOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -56,6 +58,7 @@ export default observer(function Study() {
     <div className="academic-heading"><div><Typography.Title level={2}>Assignments & quizzes</Typography.Title>
       <Typography.Text type="secondary">Submit homework, follow feedback and take multiple-choice quizzes for your classes.</Typography.Text></div>
       <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
+        {author && <Button onClick={() => setBankOpen(true)}>Question bank</Button>}
         {author && <Button type="primary" disabled={loading || !!error} onClick={() => setEditor({ kind, existing: null })}>Create {kind === 'assignments' ? 'assignment' : 'quiz'}</Button>}</Space>
     </div>
     {error ? <Alert type="error" showIcon message={error} /> : <Card><Tabs activeKey={kind}
@@ -89,6 +92,7 @@ export default observer(function Study() {
           </Space> },
         ]} /> },
       ]} /></Card>}
+    {bankOpen && <Modal title="Question bank" open width={1200} footer={null} onCancel={() => setBankOpen(false)}><QuestionBank /></Modal>}
     {editor && <StudyEditor kind={editor.kind} existing={editor.existing} classes={classes}
       onClose={() => setEditor(null)} onSaved={() => { setEditor(null); setRevision(value => value + 1); }} />}
     {assignment && <SubmissionWork assignment={assignment} canSubmit={assignment.canSubmit} onClose={() => { setAssignment(null); setRevision(value => value + 1); }} />}

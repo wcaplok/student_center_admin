@@ -51,3 +51,9 @@ The original template source remains in `src/pages` and `src/components`. Demo r
 
 Before removing or replacing a template module, check this mapping, inspect its dependencies and current consumers, and decide whether to integrate it, keep it as reference, or remove it with a documented reason. Reuse the smallest working component; do not expose a demo menu without the corresponding data, persistence, validation, and authorization.
 
+
+## Question-bank integration — 2026-11-10
+The existing quiz authoring Form.List and Ant Design modal/table patterns are reused through QuestionFields for both bank authoring and quiz drafts. QuestionBank is integrated into the real Study workflow as management and picker modes; no template feature or consumer was removed. Source questions and saved quiz copies have separate lifecycles.
+
+## Billing integration — 2026-11-10
+Reuse the existing Finance ledger, Ant Design forms/tables/modals and tabs for class billing plans and preview/confirm. Generated charges flow into actual history/payment/adjustment actions; no template feature was removed or replaced. Scheduled generation and different proration policies remain deferred until center policy and operational controls are defined.
