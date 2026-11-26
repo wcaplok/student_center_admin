@@ -87,7 +87,7 @@ export default observer(function LearningRequests() {
     finally { setBusy(false); }
   };
   const requestColumns = [
-    { title: translate("Student"), dataIndex: 'studentName' }, { title: 'Session', dataIndex: 'sessionLabel' },
+    { title: translate("Student"), dataIndex: 'studentName' }, { title: translate('Session'), dataIndex: 'sessionLabel' },
     { title: translate("Reason"), dataIndex: 'reason' },
     { title: translate("Status"), render: (_: unknown, row: Request) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
     { title: translate("Actions"), render: (_: unknown, row: Request) => row.status === 'pending' && <Space wrap>
@@ -113,7 +113,7 @@ export default observer(function LearningRequests() {
       <Tabs items={[
         { key: 'leave', label: translate("Leave requests"), children: <Table<Request> rowKey="id" loading={loading} dataSource={requests} columns={requestColumns} scroll={{ x: 'max-content' }} /> },
         ...(['admin', 'manager', 'parent', 'student'].includes(role || '') ? [{
-          key: 'enrollment-changes', label: 'Study breaks & withdrawal', children: <EnrollmentChanges revision={revision} onChanged={() => setRevision(value => value + 1)} />,
+          key: 'enrollment-changes', label: translate('Study breaks & withdrawal'), children: <EnrollmentChanges revision={revision} onChanged={() => setRevision(value => value + 1)} />,
         }] : []),
         ...(family ? [{ key: 'absences', label: 'Makeup eligibility', children: <Table<Absence>
           rowKey={row => `${row.sourceSessionId}:${row.studentId}`} loading={loading} dataSource={absences} scroll={{ x: 'max-content' }}
@@ -133,7 +133,7 @@ export default observer(function LearningRequests() {
       <Form form={form} layout="vertical" onFinish={async values => { if (await mutate('leave-requests', values)) setRequestOpen(false); }}>
         <Form.Item label="Child" name="studentId" rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('sessionId', undefined)}
           options={students.map(row => ({ value: row.id, label: row.fullName }))} /></Form.Item>
-        <Form.Item label="Session" name="sessionId" rules={[{ required: true }]}><Select showSearch optionFilterProp="label" disabled={!studentId}
+        <Form.Item label={translate("Session")} name="sessionId" rules={[{ required: true }]}><Select showSearch optionFilterProp="label" disabled={!studentId}
           options={sessions.filter(row => row.active && Date.parse(row.startsAt) > Date.now() &&
             enrollments.some(entry => canAttendSession(entry, row.startsAt) && entry.studentId === studentId && entry.classId === row.classId))
             .map(row => ({ value: row.id, label: `${row.topic} · ${new Date(row.startsAt).toLocaleString()}` }))} /></Form.Item>

@@ -43,41 +43,41 @@ export default function SessionAttendance({ sessionId, topic, onClose }: { sessi
     }
   };
   const editable = attendance?.canEdit && !busy;
-  return <Modal title={`Attendance · ${topic}`} open width={880} onCancel={() => { if (!busy) onClose(); }}
+  return <Modal title={`${translate("Attendance")} · ${topic}`} open width={880} onCancel={() => { if (!busy) onClose(); }}
     footer={<Space wrap>
       <Button disabled={busy} onClick={onClose}>{translate("Close")}</Button>
       {attendance?.canEdit && <Button loading={busy} disabled={!!attendance.finalizedAt && !reason.trim()} onClick={() => void submit(false)}>
-        {attendance.finalizedAt ? 'Save correction' : 'Save draft'}
+        {translate(attendance.finalizedAt ? 'Save correction' : 'Save draft')}
       </Button>}
       {attendance?.canEdit && !attendance.finalizedAt && <Button type="primary" loading={busy}
         disabled={!attendance.taughtContent.trim() || attendance.entries.some(row => row.status === 'unmarked')}
-        onClick={() => void submit(true)}>Finalize attendance</Button>}
+        onClick={() => void submit(true)}>{translate("Finalize attendance")}</Button>}
     </Space>}>
     {error && <Alert type="error" showIcon message={error} action={<Button disabled={busy} onClick={() => {
       setError(''); setAttendance(undefined); setReload(value => value + 1);
-    }}>Reload</Button>} />}
-    {!attendance && !error && <Typography.Paragraph>Loading attendance…</Typography.Paragraph>}
+    }}>{translate("Reload")}</Button>} />}
+    {!attendance && !error && <Typography.Paragraph>{translate("Loading attendance…")}</Typography.Paragraph>}
     {attendance && <Space direction="vertical" style={{ width: '100%' }}>
-      <Tag color={attendance.finalizedAt ? 'green' : undefined}>{attendance.finalizedAt ? 'Finalized' : 'Pending'}</Tag>
-      <Input.TextArea aria-label="Lesson content" placeholder="Lesson content" rows={3} maxLength={4000} value={attendance.taughtContent}
+      <Tag color={attendance.finalizedAt ? 'green' : undefined}>{translate(attendance.finalizedAt ? 'Finalized' : 'Pending')}</Tag>
+      <Input.TextArea aria-label={translate("Lesson content")} placeholder={translate("Lesson content")} rows={3} maxLength={4000} value={attendance.taughtContent}
         readOnly={!editable} onChange={event => setAttendance({ ...attendance, taughtContent: event.target.value })} />
       <Table<Entry> size="small" pagination={false} rowKey="studentId" dataSource={attendance.entries} scroll={{ x: 'max-content' }}
         columns={[
           { title: translate("Student"), render: (_, row) => <>{row.name}{row.makeupBookingId && <Tag color="blue">{translate("Makeup")}</Tag>}
-            {row.leaveReason && <div><Tag color="orange">Leave approved</Tag>{row.leaveReason}</div>}
-            {row.makeupStatus && <div><Tag color={row.makeupStatus === 'completed' ? 'green' : 'blue'}>{translate("Makeup")}{row.makeupStatus}</Tag></div>}</> },
-          { title: translate("Status"), render: (_, row) => attendance.canEdit ? <Select aria-label={`Attendance for ${row.name}`} value={row.status}
+            {row.leaveReason && <div><Tag color="orange">{translate("Leave approved")}</Tag>{row.leaveReason}</div>}
+            {row.makeupStatus && <div><Tag color={row.makeupStatus === 'completed' ? 'green' : 'blue'}>{translate("Makeup")} · {translate(row.makeupStatus)}</Tag></div>}</> },
+          { title: translate("Status"), render: (_, row) => attendance.canEdit ? <Select aria-label={translate("Attendance for {{name}}", { name: row.name })} value={row.status}
             disabled={!editable} style={{ minWidth: 165 }}
-            options={Object.entries(labels).map(([value, label]) => ({ value, label }))}
-            onChange={status => update(row.studentId, { status, lateMinutes: status === 'late' ? row.lateMinutes : null })} /> : labels[row.status] },
-          { title: 'Minutes late', render: (_, row) => attendance.canEdit && row.status === 'late' ?
-            <InputNumber aria-label={`Minutes late for ${row.name}`} disabled={!editable} min={1} max={1440} precision={0}
+            options={Object.entries(labels).map(([value, label]) => ({ value, label: translate(label) }))}
+            onChange={status => update(row.studentId, { status, lateMinutes: status === 'late' ? row.lateMinutes : null })} /> : translate(labels[row.status]) },
+          { title: translate("Minutes late"), render: (_, row) => attendance.canEdit && row.status === 'late' ?
+            <InputNumber aria-label={translate("Minutes late for {{name}}", { name: row.name })} disabled={!editable} min={1} max={1440} precision={0}
               value={row.lateMinutes} onChange={lateMinutes => update(row.studentId, { lateMinutes })} /> : row.lateMinutes ?? '—' },
-          { title: 'Note', render: (_, row) => attendance.canEdit ?
-            <Input aria-label={`Note for ${row.name}`} disabled={!editable} maxLength={500} value={row.note}
+          { title: translate("Note"), render: (_, row) => attendance.canEdit ?
+            <Input aria-label={translate("Note for {{name}}", { name: row.name })} disabled={!editable} maxLength={500} value={row.note}
               onChange={event => update(row.studentId, { note: event.target.value })} /> : row.note || '—' },
         ]} />
-      {attendance.canEdit && attendance.finalizedAt && <Input aria-label="Correction reason" placeholder="Correction reason (required)"
+      {attendance.canEdit && attendance.finalizedAt && <Input aria-label={translate("Correction reason")} placeholder={translate("Correction reason (required)")}
         disabled={!editable} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} />}
     </Space>}
   </Modal>;

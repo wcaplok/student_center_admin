@@ -25,7 +25,7 @@ const localDate = (value: string) => {
 };
 
 export default function Center() {
-  const { t: translate } = useTranslation();
+  const { t: translate, i18n } = useTranslation();
   const { UserStore } = useStore();
   const admin = UserStore.userInfo?.roles.includes('admin');
   const manager = UserStore.userInfo?.roles.includes('manager');
@@ -85,7 +85,7 @@ export default function Center() {
       });
       setEditing(null);
       setRevision(value => value + 1);
-      message.success('Record saved');
+      message.success(translate('Record saved'));
     } catch (failure) {
       message.error(errorMessage(failure));
     } finally {
@@ -96,47 +96,47 @@ export default function Center() {
     try {
       await api(`${endpoint(key)}/${row.id}`, { method: 'DELETE' });
       setRevision(value => value + 1);
-      message.success('Record archived');
+      message.success(translate('Record archived'));
     } catch (failure) {
       message.error(errorMessage(failure));
     }
   };
   const columns: ColumnsType<Row> = group.fields.filter(field => admin || manager || !field.source || field.source === 'classes').map(field => ({
-    title: field.label,
+    title: translate(field.label),
     key: field.key,
     render: (_: unknown, row: Row) => {
       const value = String(row[field.key]);
-      if (field.type === 'date') return new Date(value).toLocaleString();
+      if (field.type === 'date') return new Date(value).toLocaleString(i18n.resolvedLanguage);
       return field.source ? data[field.source]?.find(item => item.id === value)?.name ?? '—' : value;
     },
   }));
   columns.push({ title: translate("Status"), key: 'active', render: (_, row) => {
     const status = key === 'enrollments' && row.status ? String(row.status) : row.active ? 'active' : 'archived';
     return <Tag color={status === 'active' ? 'green' : status === 'paused' ? 'orange' : undefined}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}</Tag>;
+      {translate(status.charAt(0).toUpperCase() + status.slice(1))}</Tag>;
   } });
   if (canManage || key === 'sessions') columns.push({
     title: translate("Actions"), key: 'actions', render: (_, row) => <Space>
       {key === 'sessions' && <Button onClick={() => setAttendanceSession(row)}>{translate("Attendance")}</Button>}
       {canManage && row.active && <>
         <Button onClick={() => open(row)}>{translate("Edit")}</Button>
-        <Popconfirm title="Archive this record?" onConfirm={() => archive(row)}><Button danger>Archive</Button></Popconfirm>
+        <Popconfirm title={translate("Archive this record?")} onConfirm={() => archive(row)}><Button danger>{translate("Archive")}</Button></Popconfirm>
       </>}
     </Space>,
   });
 
   return <>
     <Typography.Title level={2}>{translate("Learning center")}</Typography.Title>
-    <Tabs activeKey={key} onChange={setKey} items={keys.map(name => ({ key: name, label: groups[name].label }))}
-      tabBarExtraContent={canManage && <Button type="primary" disabled={loading || !!error} onClick={() => open('new')}>Add record</Button>} />
+    <Tabs activeKey={key} onChange={setKey} items={keys.map(name => ({ key: name, label: translate(groups[name].label) }))}
+      tabBarExtraContent={canManage && <Button type="primary" disabled={loading || !!error} onClick={() => open('new')}>{translate("Add record")}</Button>} />
     {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(value => value + 1)}>{translate("Retry")}</Button>} />}
     <Table<Row> rowKey="id" loading={loading} dataSource={data[key] ?? []} columns={columns} scroll={{ x: 'max-content' }} />
     {attendanceSession && <SessionAttendance key={attendanceSession.id} sessionId={attendanceSession.id}
       topic={String(attendanceSession.topic)} onClose={() => setAttendanceSession(null)} />}
-    <Modal title={editing === 'new' ? 'Add record' : 'Edit record'} open={!!editing} forceRender
+    <Modal title={translate(editing === 'new' ? 'Add record' : 'Edit record')} open={!!editing} forceRender
       confirmLoading={saving} onOk={() => form.submit()} onCancel={() => { if (!saving) setEditing(null); }}>
       <Form form={form} layout="vertical" onFinish={save}>
-        {group.fields.map(field => <Form.Item key={field.key} name={field.key} label={field.label} rules={[{ required: true }]}>
+        {group.fields.map(field => <Form.Item key={field.key} name={field.key} label={translate(field.label)} rules={[{ required: true }]}>
           {field.source ? <Select showSearch optionFilterProp="label" options={data[field.source]?.filter(row => row.active).map(row => ({ value: row.id, label: row.name }))} />
             : field.type === 'number' ? <InputNumber min={1} precision={0} />
             : <Input type={field.type === 'date' ? 'datetime-local' : 'text'} maxLength={200} />}
