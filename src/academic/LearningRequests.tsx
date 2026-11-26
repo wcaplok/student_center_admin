@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import NotificationCenter from './components/NotificationCenter';
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Form, Input, Modal, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
@@ -16,6 +17,7 @@ interface Absence { studentId: string; sourceSessionId: string; studentName: str
 interface Booking extends Absence { id: string; targetLabel: string; targetSessionId: string; status: string; cancelReason?: string }
 
 export default observer(function LearningRequests() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message } = App.useApp();
   const role = UserStore.userInfo?.roles[0];
@@ -85,13 +87,13 @@ export default observer(function LearningRequests() {
     finally { setBusy(false); }
   };
   const requestColumns = [
-    { title: 'Student', dataIndex: 'studentName' }, { title: 'Session', dataIndex: 'sessionLabel' },
-    { title: 'Reason', dataIndex: 'reason' },
-    { title: 'Status', render: (_: unknown, row: Request) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
-    { title: 'Actions', render: (_: unknown, row: Request) => row.status === 'pending' && <Space wrap>
+    { title: translate("Student"), dataIndex: 'studentName' }, { title: 'Session', dataIndex: 'sessionLabel' },
+    { title: translate("Reason"), dataIndex: 'reason' },
+    { title: translate("Status"), render: (_: unknown, row: Request) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
+    { title: translate("Actions"), render: (_: unknown, row: Request) => row.status === 'pending' && <Space wrap>
       {approver && <>
-        <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/decision`, { status: 'approved' })}>Approve</Button>
-        <Button disabled={busy} onClick={() => { setRejectReason(''); setRejection(row); }}>Reject</Button>
+        <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/decision`, { status: 'approved' })}>{translate("Approve")}</Button>
+        <Button disabled={busy} onClick={() => { setRejectReason(''); setRejection(row); }}>{translate("Reject")}</Button>
       </>}
       {role === 'parent' && row.requestedBy === UserStore.userInfo?.id &&
         <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/withdraw`)}>Withdraw</Button>}
@@ -101,27 +103,27 @@ export default observer(function LearningRequests() {
     row.sourceSessionId === absence.sourceSessionId && row.status !== 'cancelled');
 
   return <div className="academic-page">
-    <div className="academic-heading"><div><Typography.Title level={2}>Leave & makeup</Typography.Title>
+    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Leave & makeup")}</Typography.Title>
       <Typography.Text type="secondary">Request an absence, follow approval and attend a makeup session in another class.</Typography.Text></div>
-      <Space wrap><Button loading={loading} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
+      <Space wrap><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
         {role === 'parent' && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setRequestOpen(true); }}>Request leave</Button>}
       </Space>
     </div>
     {error ? <Alert type="error" showIcon message={error} /> : <Card>
       <Tabs items={[
-        { key: 'leave', label: 'Leave requests', children: <Table<Request> rowKey="id" loading={loading} dataSource={requests} columns={requestColumns} scroll={{ x: 'max-content' }} /> },
+        { key: 'leave', label: translate("Leave requests"), children: <Table<Request> rowKey="id" loading={loading} dataSource={requests} columns={requestColumns} scroll={{ x: 'max-content' }} /> },
         ...(['admin', 'manager', 'parent', 'student'].includes(role || '') ? [{
           key: 'enrollment-changes', label: 'Study breaks & withdrawal', children: <EnrollmentChanges revision={revision} onChanged={() => setRevision(value => value + 1)} />,
         }] : []),
         ...(family ? [{ key: 'absences', label: 'Makeup eligibility', children: <Table<Absence>
           rowKey={row => `${row.sourceSessionId}:${row.studentId}`} loading={loading} dataSource={absences} scroll={{ x: 'max-content' }}
-          columns={[{ title: 'Student', dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
-            { title: 'Makeup', render: (_, row) => bookedAbsence(row) ? <Tag>{bookedAbsence(row)?.status}</Tag> :
+          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
+            { title: translate("Makeup"), render: (_, row) => bookedAbsence(row) ? <Tag>{bookedAbsence(row)?.status}</Tag> :
               <Button disabled={busy} onClick={() => setSelectedAbsence(row)}>Choose session</Button> }]} /> }] : []),
-        { key: 'bookings', label: 'Makeup bookings', children: <Table<Booking> rowKey="id" loading={loading} dataSource={bookings} scroll={{ x: 'max-content' }}
-          columns={[{ title: 'Student', dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
-            { title: 'Makeup session', dataIndex: 'targetLabel' }, { title: 'Status', render: (_, row) => <><Tag>{row.status}</Tag>{row.cancelReason}</> },
-            { title: 'Actions', render: (_, row) => row.status === 'booked' && (family || ['admin', 'manager'].includes(role || '')) &&
+        { key: 'bookings', label: translate("Makeup bookings"), children: <Table<Booking> rowKey="id" loading={loading} dataSource={bookings} scroll={{ x: 'max-content' }}
+          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
+            { title: 'Makeup session', dataIndex: 'targetLabel' }, { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.cancelReason}</> },
+            { title: translate("Actions"), render: (_, row) => row.status === 'booked' && (family || ['admin', 'manager'].includes(role || '')) &&
               <Button disabled={busy} danger onClick={() => setConfirmBooking(row)}>Cancel booking</Button> }]} /> },
         { key: 'notifications', forceRender: true, label: 'Notifications (' + unreadCount + ')', children: <NotificationCenter onUnreadChange={setUnreadCount} /> },
       ]} />
@@ -135,7 +137,7 @@ export default observer(function LearningRequests() {
           options={sessions.filter(row => row.active && Date.parse(row.startsAt) > Date.now() &&
             enrollments.some(entry => canAttendSession(entry, row.startsAt) && entry.studentId === studentId && entry.classId === row.classId))
             .map(row => ({ value: row.id, label: `${row.topic} · ${new Date(row.startsAt).toLocaleString()}` }))} /></Form.Item>
-        <Form.Item label="Reason" name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
+        <Form.Item label={translate("Reason")} name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
       </Form>
     </Modal>
     <Modal title="Reject leave request" open={!!rejection} confirmLoading={busy} onCancel={() => { if (!busy) setRejection(null); }}

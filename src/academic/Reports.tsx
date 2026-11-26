@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Input, Select, Space, Statistic, Table, Tabs, Typography } from 'antd';
 import { api, errorMessage } from '@/services/academic';
@@ -12,6 +13,7 @@ const labels: Record<string,string> = { studentName: 'Student', className: 'Clas
   charges: 'Active charges', voided: 'Voided charges', overdueBalance: 'Overdue outstanding' };
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
 export default function Reports() {
+  const { t: translate } = useTranslation();
   const [form] = Form.useForm();
   const [options, setOptions] = useState<Options | null>(null);
   const [kind, setKind] = useState('attendance');
@@ -47,19 +49,19 @@ export default function Reports() {
         return String(value);
       } }))} />;
   return <div className="academic-page">
-    <div className="academic-heading"><Typography.Title level={2}>Reports</Typography.Title><Button loading={loading} onClick={() => refresh(value => value + 1)}>Refresh reports</Button></div>
+    <div className="academic-heading"><Typography.Title level={2}>{translate("Reports")}</Typography.Title><Button loading={loading} onClick={() => refresh(value => value + 1)}>{translate("Refresh reports")}</Button></div>
     <Card>
       <Form form={form} layout="inline" onFinish={setFilters} style={{ marginBottom: 16 }}>
         <Space wrap align="start">
           {(['branches','classes','students'] as const).map((key, index) => <Form.Item key={key} name={['branchId','classId','studentId'][index]} label={['Branch','Class','Student'][index]}>
             <Select allowClear showSearch optionFilterProp="label" style={{ minWidth: 170 }} options={options?.[key].map(row => ({ value: row.id, label: row.name }))} />
           </Form.Item>)}
-          <Form.Item name="from" label="From"><Input type="date" /></Form.Item><Form.Item name="to" label="To"><Input type="date" /></Form.Item>
-          <Button type="primary" htmlType="submit">Apply filters</Button><Button onClick={() => { form.resetFields(); setFilters({}); }}>Clear filters</Button>
+          <Form.Item name="from" label={translate("From")}><Input type="date" /></Form.Item><Form.Item name="to" label={translate("To")}><Input type="date" /></Form.Item>
+          <Button type="primary" htmlType="submit">{translate("Apply filters")}</Button><Button onClick={() => { form.resetFields(); setFilters({}); }}>{translate("Clear filters")}</Button>
         </Space>
       </Form>
-      <Tabs activeKey={kind} onChange={setKind} items={[{ key: 'attendance', label: 'Attendance' }, { key: 'learning', label: 'Learning results' },
-        ...(options?.canFinance ? [{ key: 'finance', label: 'Tuition & debt' }] : [])]} />
+      <Tabs activeKey={kind} onChange={setKind} items={[{ key: 'attendance', label: translate("Attendance") }, { key: 'learning', label: translate("Learning results") },
+        ...(options?.canFinance ? [{ key: 'finance', label: translate("Tuition & debt") }] : [])]} />
       <Alert type="info" style={{ marginBottom: 16 }} message={kind === 'attendance'
         ? 'Finalized attendance only. Rate = present + late divided by all listed attendance entries, including excused absences and makeup attendance entries. Date filters use the session date.'
         : kind === 'learning' ? 'Latest submitted homework version per student/assignment; completed quiz attempts are listed separately. Only published grades and released quiz scores are shown. Dates filter submission time.'
@@ -71,8 +73,8 @@ export default function Reports() {
           formatter={() => value === null ? '—' : kind === 'finance' && !['charges','voided'].includes(key) ? money(value)
             : key === 'attendanceRate' ? value.toFixed(1) : String(value)} />)}</Space>}
       {kind === 'attendance' && table(report?.entries ?? [], ['studentName','className','startsAt','topic','status','lateMinutes','makeup'])}
-      {kind === 'learning' && <><Typography.Title level={5}>Homework</Typography.Title>{table(report?.homework ?? [], ['studentName','className','title','submittedAt','late','versionCount','score','maxScore'])}
-        <Typography.Title level={5}>Quiz attempts</Typography.Title>{table(report?.quizzes ?? [], ['studentName','className','title','submittedAt','score','maxScore'])}</>}
+      {kind === 'learning' && <><Typography.Title level={5}>{translate("Homework")}</Typography.Title>{table(report?.homework ?? [], ['studentName','className','title','submittedAt','late','versionCount','score','maxScore'])}
+        <Typography.Title level={5}>{translate("Quiz attempts")}</Typography.Title>{table(report?.quizzes ?? [], ['studentName','className','title','submittedAt','score','maxScore'])}</>}
       {kind === 'finance' && table(report?.charges ?? [], ['studentName','className','description','dueDate','total','received','refunded','paid','balance','status','overdue'])}
     </Card>
   </div>;

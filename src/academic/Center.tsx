@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tabs, Tag, Typography, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -24,6 +25,7 @@ const localDate = (value: string) => {
 };
 
 export default function Center() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const admin = UserStore.userInfo?.roles.includes('admin');
   const manager = UserStore.userInfo?.roles.includes('manager');
@@ -108,26 +110,26 @@ export default function Center() {
       return field.source ? data[field.source]?.find(item => item.id === value)?.name ?? '—' : value;
     },
   }));
-  columns.push({ title: 'Status', key: 'active', render: (_, row) => {
+  columns.push({ title: translate("Status"), key: 'active', render: (_, row) => {
     const status = key === 'enrollments' && row.status ? String(row.status) : row.active ? 'active' : 'archived';
     return <Tag color={status === 'active' ? 'green' : status === 'paused' ? 'orange' : undefined}>
       {status.charAt(0).toUpperCase() + status.slice(1)}</Tag>;
   } });
   if (canManage || key === 'sessions') columns.push({
-    title: 'Actions', key: 'actions', render: (_, row) => <Space>
-      {key === 'sessions' && <Button onClick={() => setAttendanceSession(row)}>Attendance</Button>}
+    title: translate("Actions"), key: 'actions', render: (_, row) => <Space>
+      {key === 'sessions' && <Button onClick={() => setAttendanceSession(row)}>{translate("Attendance")}</Button>}
       {canManage && row.active && <>
-        <Button onClick={() => open(row)}>Edit</Button>
+        <Button onClick={() => open(row)}>{translate("Edit")}</Button>
         <Popconfirm title="Archive this record?" onConfirm={() => archive(row)}><Button danger>Archive</Button></Popconfirm>
       </>}
     </Space>,
   });
 
   return <>
-    <Typography.Title level={2}>Learning center</Typography.Title>
+    <Typography.Title level={2}>{translate("Learning center")}</Typography.Title>
     <Tabs activeKey={key} onChange={setKey} items={keys.map(name => ({ key: name, label: groups[name].label }))}
       tabBarExtraContent={canManage && <Button type="primary" disabled={loading || !!error} onClick={() => open('new')}>Add record</Button>} />
-    {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(value => value + 1)}>Retry</Button>} />}
+    {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(value => value + 1)}>{translate("Retry")}</Button>} />}
     <Table<Row> rowKey="id" loading={loading} dataSource={data[key] ?? []} columns={columns} scroll={{ x: 'max-content' }} />
     {attendanceSession && <SessionAttendance key={attendanceSession.id} sessionId={attendanceSession.id}
       topic={String(attendanceSession.topic)} onClose={() => setAttendanceSession(null)} />}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Billing from './components/Billing';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
@@ -15,6 +16,7 @@ const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'curren
 type Action = 'payment' | 'refund' | 'adjust' | 'edit' | 'void';
 
 export default observer(function Finance() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message } = App.useApp();
   const staff = UserStore.hasAnyRole(['admin', 'manager']);
@@ -64,9 +66,9 @@ export default observer(function Finance() {
   };
   const active = charges.filter(row => row.status !== 'void');
   return <div className="academic-page">
-    <div className="academic-heading"><div><Typography.Title level={2}>Tuition & payments</Typography.Title>
+    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Tuition & payments")}</Typography.Title>
       <Typography.Text type="secondary">Track charges, confirmed payments and refunds in VND.</Typography.Text></div>
-      <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
+      <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
         {staff && <Button disabled={loading || !!error} onClick={() => setBilling(true)}>Billing plans & generation</Button>}
         {staff && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setCreating(true); }}>Create charge</Button>}</Space>
     </div>
@@ -77,12 +79,12 @@ export default observer(function Finance() {
         <Statistic title="Outstanding" value={active.reduce((sum, row) => sum + row.balance, 0)} formatter={value => money(Number(value))} />
       </Space>
       <Card><Table<Charge> rowKey="id" loading={loading} dataSource={charges} scroll={{ x: 'max-content' }} columns={[
-        { title: 'Student', dataIndex: 'studentName' }, { title: 'Class', dataIndex: 'className' },
-        { title: 'Description', dataIndex: 'description' }, { title: 'Due', dataIndex: 'dueDate' },
-        { title: 'Total', render: (_, row) => money(row.total) }, { title: 'Paid', render: (_, row) => money(row.paid) },
+        { title: translate("Student"), dataIndex: 'studentName' }, { title: translate("Class"), dataIndex: 'className' },
+        { title: translate("Description"), dataIndex: 'description' }, { title: 'Due', dataIndex: 'dueDate' },
+        { title: translate("Total"), render: (_, row) => money(row.total) }, { title: translate("Paid"), render: (_, row) => money(row.paid) },
         { title: 'Outstanding', render: (_, row) => money(row.balance) },
-        { title: 'Status', render: (_, row) => <><Tag>{row.status}</Tag>{row.overdue && <Tag color="red">Overdue</Tag>}</> },
-        { title: 'Actions', render: (_, row) => <Button disabled={busy} onClick={() => void openDetail(row.id)}>View history</Button> },
+        { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.overdue && <Tag color="red">Overdue</Tag>}</> },
+        { title: translate("Actions"), render: (_, row) => <Button disabled={busy} onClick={() => void openDetail(row.id)}>View history</Button> },
       ]} /></Card>
     </>}
     {billing && staff && <Modal open title="Billing plans & generation" width={1200} footer={null} onCancel={() => setBilling(false)}>
@@ -99,18 +101,18 @@ export default observer(function Finance() {
         } catch (error) { message.error(errorMessage(error)); }
         finally { setBusy(false); }
       }}>
-        <Form.Item name="classId" label="Class" rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('studentId', undefined)}
+        <Form.Item name="classId" label={translate("Class")} rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('studentId', undefined)}
           options={classes.filter(row => row.active).map(row => ({ value: row.id, label: row.name }))} /></Form.Item>
-        <Form.Item name="studentId" label="Student" rules={[{ required: true }]}><Select disabled={!classId} options={students
+        <Form.Item name="studentId" label={translate("Student")} rules={[{ required: true }]}><Select disabled={!classId} options={students
           .filter(student => enrollments.some(row => row.active && row.studentId === student.id && row.classId === classId))
           .map(row => ({ value: row.id, label: row.name }))} /></Form.Item>
-        <Form.Item name="description" label="Description" rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>
+        <Form.Item name="description" label={translate("Description")} rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>
         <Form.Item name="amount" label="Amount (VND)" rules={[{ required: true }]}><InputNumber min={1} max={1000000000} precision={0} style={{ width: '100%' }} /></Form.Item>
-        <Form.Item name="dueDate" label="Due date" rules={[{ required: true }]}><Input type="date" /></Form.Item>
+        <Form.Item name="dueDate" label={translate("Due date")} rules={[{ required: true }]}><Input type="date" /></Form.Item>
       </Form>
     </Modal>
     <Modal title={detail ? `${detail.studentName} · ${detail.description}` : 'Charge history'} open={!!detail} width={950}
-      onCancel={() => { if (!busy) setDetail(null); }} footer={<Space wrap><Button disabled={busy} onClick={() => setDetail(null)}>Close</Button>
+      onCancel={() => { if (!busy) setDetail(null); }} footer={<Space wrap><Button disabled={busy} onClick={() => setDetail(null)}>{translate("Close")}</Button>
         {detail?.canManage && detail.status !== 'void' && <>
           <Button disabled={busy} onClick={() => openAction('edit')}>Edit details</Button>
           <Button disabled={busy} onClick={() => openAction('adjust')}>Adjust total</Button>
@@ -126,16 +128,16 @@ export default observer(function Finance() {
         <Typography.Title level={5}>Payments and refunds</Typography.Title>
         <Table<Payment> rowKey="id" dataSource={detail.payments} pagination={false} scroll={{ x: 'max-content' }} columns={[
           { title: 'Recorded', render: (_, row) => new Date(row.recordedAt).toLocaleString() }, { title: 'Method', dataIndex: 'method' },
-          { title: 'Reference', dataIndex: 'reference' }, { title: 'Amount', render: (_, row) => money(row.amount) },
-          { title: 'Refunds', render: (_, row) => row.refunds.map(refund => <div key={refund.id}>{money(refund.amount)} · {refund.reason}</div>) },
-          { title: 'Actions', render: (_, row) => detail.canManage && detail.status !== 'void' &&
+          { title: 'Reference', dataIndex: 'reference' }, { title: translate("Amount"), render: (_, row) => money(row.amount) },
+          { title: translate("Refunds"), render: (_, row) => row.refunds.map(refund => <div key={refund.id}>{money(refund.amount)} · {refund.reason}</div>) },
+          { title: translate("Actions"), render: (_, row) => detail.canManage && detail.status !== 'void' &&
             row.refunds.reduce((sum, refund) => sum + refund.amount, 0) < row.amount &&
             <Button disabled={busy} onClick={() => openAction('refund', row)}>Record refund</Button> },
         ]} />
         <Typography.Title level={5}>Adjustments</Typography.Title>
         <Table rowKey="id" dataSource={detail.adjustments} pagination={false} columns={[
           { title: 'Recorded', render: (_, row) => new Date(row.recordedAt).toLocaleString() },
-          { title: 'Change', render: (_, row) => money(row.delta) }, { title: 'Reason', dataIndex: 'reason' },
+          { title: 'Change', render: (_, row) => money(row.delta) }, { title: translate("Reason"), dataIndex: 'reason' },
         ]} />
       </>}
     </Modal>
@@ -165,9 +167,9 @@ export default observer(function Finance() {
         {action?.type === 'adjust' && <Form.Item name="delta" label="Change in VND (negative for a reduction)" rules={[{ required: true }]}>
           <InputNumber min={-1000000000} max={1000000000} precision={0} style={{ width: '100%' }} /></Form.Item>}
         {action?.type === 'edit' ? <>
-          <Form.Item name="description" label="Description" rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>
-          <Form.Item name="dueDate" label="Due date" rules={[{ required: true }]}><Input type="date" /></Form.Item>
-        </> : action?.type !== 'payment' && <Form.Item name="reason" label="Reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>}
+          <Form.Item name="description" label={translate("Description")} rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>
+          <Form.Item name="dueDate" label={translate("Due date")} rules={[{ required: true }]}><Input type="date" /></Form.Item>
+        </> : action?.type !== 'payment' && <Form.Item name="reason" label={translate("Reason")} rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>}
       </Form>
     </Modal>
   </div>;

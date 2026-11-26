@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Button, Result, Spin } from 'antd';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
@@ -19,6 +20,7 @@ export const RoleGuard = observer(function RoleGuard({ roles, children }: { role
   return <>{children}</>;
 });
 export default observer(function AuthGate() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
@@ -44,7 +46,7 @@ export default observer(function AuthGate() {
     return () => { disposed = true; request?.abort(); window.removeEventListener('session-expired', signOut); window.removeEventListener('focus', verify); };
   }, [token, revision, navigate, UserStore]);
   if (!token) return <Navigate to="/auth/login" replace />;
-  if (error) return <Result status="warning" title="Unable to connect to the API" subTitle={error} extra={<Button onClick={() => { setError(''); setRevision(x => x + 1); }}>Retry</Button>} />;
+  if (error) return <Result status="warning" title="Unable to connect to the API" subTitle={error} extra={<Button onClick={() => { setError(''); setRevision(x => x + 1); }}>{translate("Retry")}</Button>} />;
   if (!ready) return <div className="academic-loading"><Spin size="large" /></div>;
   return <Outlet />;
 });

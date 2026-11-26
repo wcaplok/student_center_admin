@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Card, Drawer, Form, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -11,6 +12,7 @@ import StudentDetails from './components/StudentDetails';
 
 interface StudentList { list: Student[]; total: number; majors: string[] }
 export default observer(function Students() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message, modal } = App.useApp();
   const canCreate = UserStore.hasPermission('/students', 'create');
@@ -72,20 +74,20 @@ export default observer(function Students() {
     },
   });
   const columns: ColumnsType<Student> = [
-    { title: 'Student', key: 'student', width: 230, render: (_, s) => <><Button type="link" style={{ padding: 0 }} onClick={() => view(s)}>{s.fullName}</Button><div className="academic-muted">{s.studentCode}</div></> },
-    { title: 'Email', dataIndex: 'email', width: 220 },
+    { title: translate("Student"), key: 'student', width: 230, render: (_, s) => <><Button type="link" style={{ padding: 0 }} onClick={() => view(s)}>{s.fullName}</Button><div className="academic-muted">{s.studentCode}</div></> },
+    { title: translate("Email"), dataIndex: 'email', width: 220 },
     { title: 'Major / Class', key: 'class', width: 220, render: (_, s) => <>{s.major}<div className="academic-muted">{s.className}</div></> },
     { title: 'Enrollment', dataIndex: 'enrollmentYear', width: 110 },
-    { title: 'Status', dataIndex: 'status', width: 120, render: (status: Student['status']) => <Tag color={statusColors[status]}>{statusLabels[status]}</Tag> },
-    { title: 'Actions', key: 'actions', width: 240, render: (_, s) => <Space size={0}>
+    { title: translate("Status"), dataIndex: 'status', width: 120, render: (status: Student['status']) => <Tag color={statusColors[status]}>{statusLabels[status]}</Tag> },
+    { title: translate("Actions"), key: 'actions', width: 240, render: (_, s) => <Space size={0}>
       <Button type="link" icon={<EyeOutlined />} onClick={() => view(s)}>View</Button>
-      {canEdit && <Button type="link" icon={<EditOutlined />} onClick={() => openEditor(s)}>Edit</Button>}
-      {canDelete && <Button type="link" danger icon={<DeleteOutlined />} onClick={() => remove(s)}>Delete</Button>}
+      {canEdit && <Button type="link" icon={<EditOutlined />} onClick={() => openEditor(s)}>{translate("Edit")}</Button>}
+      {canDelete && <Button type="link" danger icon={<DeleteOutlined />} onClick={() => remove(s)}>{translate("Delete")}</Button>}
     </Space> },
   ];
   return <div className="academic-page">
-    <div className="academic-heading"><div><Typography.Title level={2}>Students</Typography.Title><Typography.Text type="secondary">Manage student records, academic information, and enrollment.</Typography.Text></div>
-      {canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>Add student</Button>}
+    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Students")}</Typography.Title><Typography.Text type="secondary">Manage student records, academic information, and enrollment.</Typography.Text></div>
+      {canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>{translate("Add student")}</Button>}
     </div>
     {!canDelete && <Alert type="info" showIcon message={canEdit ? 'Teacher access' : 'Scoped access'}
       description={canEdit ? 'You can view and update student records. Only administrators can add or delete students and manage accounts.' : 'You can view students within your assigned scope.'} />}
@@ -95,9 +97,9 @@ export default observer(function Students() {
         <Select aria-label="Filter by status" placeholder="All statuses" allowClear style={{ width: 155 }} value={query.status || undefined} onChange={value => setQuery(q => ({ ...q, status: value || '', current: 1 }))} options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))} />
         <Select aria-label="Filter by major" placeholder="All majors" allowClear style={{ width: 215 }} value={query.major || undefined} onChange={value => setQuery(q => ({ ...q, major: value || '', current: 1 }))} options={result.majors.map(value => ({ value, label: value }))} />
         <Button onClick={() => { setSearch(''); setQuery({ search: '', status: '', major: '', current: 1, pageSize: 10 }); }}>Reset</Button>
-        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>Refresh</Button>
+        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>{translate("Refresh")}</Button>
       </Space>
-      {error && <Alert type="error" showIcon message={error} action={<Button onClick={reload}>Retry</Button>} style={{ marginBottom: 16 }} />}
+      {error && <Alert type="error" showIcon message={error} action={<Button onClick={reload}>{translate("Retry")}</Button>} style={{ marginBottom: 16 }} />}
       <Table<Student> rowKey="id" columns={columns} dataSource={error ? [] : result.list} loading={loading} scroll={{ x: 1150 }} locale={{ emptyText: error ? 'Unable to load student records' : 'No students found' }} pagination={{ current: query.current, pageSize: query.pageSize, total: result.total, showSizeChanger: true, showTotal: total => `${total} students`, onChange: (current, pageSize) => setQuery(q => ({ ...q, current, pageSize })) }} />
     </Card>
     <Modal title={editing ? 'Edit student' : 'Add student'} open={editing !== undefined} onCancel={() => !saving && setEditing(undefined)} onOk={save} confirmLoading={saving} okText={editing ? 'Save changes' : 'Create student'} width={720} destroyOnClose maskClosable={!saving}>

@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Checkbox, Modal, Popconfirm, Radio, Space, Tag, Typography } from 'antd';
 import { api, body, errorMessage } from '@/services/academic';
 import type { QuizAttempt } from '@/services/study';
 
 export default function QuizPlayer({ initial, studentId, onClose }: { initial: QuizAttempt; studentId?: string | null; onClose: () => void }) {
+  const { t: translate } = useTranslation();
   const { message, modal } = App.useApp();
   const [attempt, setAttempt] = useState(initial);
   const [clock, setClock] = useState(Date.now());
@@ -55,7 +57,7 @@ export default function QuizPlayer({ initial, studentId, onClose }: { initial: Q
   };
   return <Modal title={attempt.title} open width={900} maskClosable={false} onCancel={close}
     footer={<Space wrap>
-      <Button disabled={busy} onClick={close}>Close</Button>
+      <Button disabled={busy} onClick={close}>{translate("Close")}</Button>
       <Button disabled={busy} onClick={() => void reload()}>Reload saved attempt</Button>
       {!attempt.submittedAt && owner && <Popconfirm title="Submit this attempt? Unanswered questions receive zero points." onConfirm={async () => {
         if (busy || pending) return;

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Form, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -12,6 +13,7 @@ interface ChangeRequest {
 }
 
 export default observer(function EnrollmentChanges({ revision, onChanged }: { revision: number; onChanged: () => void }) {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const parent = UserStore.hasRole('parent');
   const { message } = App.useApp();
@@ -68,18 +70,18 @@ export default observer(function EnrollmentChanges({ revision, onChanged }: { re
       { title: 'Dates', render: (_, row) => <>{row.effectiveDate}{row.resumeDate && <> · Return {row.resumeDate}</>}
         {row.requestedEffectiveDate !== row.effectiveDate && <div>Originally requested {row.requestedEffectiveDate}</div>}
         {row.requestedResumeDate && row.requestedResumeDate !== row.resumeDate && <div>Originally requested return {row.requestedResumeDate}</div>}</> },
-      { title: 'Reason', dataIndex: 'reason', width: 200 },
-      { title: 'Status', render: (_, row) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
+      { title: translate("Reason"), dataIndex: 'reason', width: 200 },
+      { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
       { title: 'Arrangements', render: (_, row) => <div style={{ maxWidth: 320, whiteSpace: 'pre-wrap' }}>
         {row.feePlan && <div>Fees · {row.feePlan}</div>}{row.returnPlan && <div>Return · {row.returnPlan}</div>}
       </div> },
-      { title: 'Actions', render: (_, row) => row.status === 'pending' && <Space wrap>
+      { title: translate("Actions"), render: (_, row) => row.status === 'pending' && <Space wrap>
         {row.canDecide && <>
           <Button disabled={busy} onClick={() => {
             decisionForm.resetFields(); decisionForm.setFieldsValue({ effectiveDate: row.effectiveDate < centerToday() ? centerToday() : row.effectiveDate,
               resumeDate: row.resumeDate, feePlan: '', returnPlan: '' }); setDeciding(row);
           }}>Review & approve</Button>
-          <Button disabled={busy} onClick={() => { setRejectReason(''); setRejecting(row); }}>Reject</Button>
+          <Button disabled={busy} onClick={() => { setRejectReason(''); setRejecting(row); }}>{translate("Reject")}</Button>
         </>}
         {row.canWithdraw && <Button disabled={busy} onClick={() => void mutate('/' + row.id + '/withdraw', {})}>Withdraw request</Button>}
       </Space> },
@@ -88,7 +90,7 @@ export default observer(function EnrollmentChanges({ revision, onChanged }: { re
       <Form name="enrollment-change-request" form={form} layout="vertical" onFinish={async values => { if (await mutate('', values)) setCreating(false); }}>
         <Form.Item label="Child" name="studentId" rules={[{ required: true }]}><Select
           onChange={() => form.setFieldValue('enrollmentIds', [])} options={students.map(row => ({ value: row.id, label: row.fullName }))} /></Form.Item>
-        <Form.Item label="Classes" name="enrollmentIds" rules={[{ required: true, type: 'array', min: 1 }]}><Select mode="multiple" disabled={!child}
+        <Form.Item label={translate("Classes")} name="enrollmentIds" rules={[{ required: true, type: 'array', min: 1 }]}><Select mode="multiple" disabled={!child}
           options={enrollments.filter(row => row.studentId === child && row.active && row.status !== 'withdrawn')
             .map(row => ({ value: row.id, label: `${classes.find(group => group.id === row.classId)?.name ?? row.classId} · ${row.status}` }))} /></Form.Item>
         <Form.Item label="Request type" name="type" rules={[{ required: true }]}><Select options={[
@@ -96,7 +98,7 @@ export default observer(function EnrollmentChanges({ revision, onChanged }: { re
         ]} /></Form.Item>
         <Form.Item label="Effective date" name="effectiveDate" rules={[{ required: true }]}><Input type="date" min={centerToday()} /></Form.Item>
         {type === 'pause' && <Form.Item label="Return date (first day back)" name="resumeDate" rules={[{ required: true }]}><Input type="date" min={centerToday()} /></Form.Item>}
-        <Form.Item label="Reason" name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
+        <Form.Item label={translate("Reason")} name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
         <Typography.Text type="secondary">Dates use the center time zone, Asia/Bangkok. A study break reserves the place in class.</Typography.Text>
       </Form>
     </Modal>

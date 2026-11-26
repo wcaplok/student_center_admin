@@ -1,48 +1,15 @@
-import { useTranslation } from 'react-i18next'
-import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next';
 
-interface UseLocaleResult {
-  // 当前语言
-  currentLang: string
-  // 切换语言
-  changeLang: (lang: string) => void
-  // 翻译函数
-  t: (key: string) => string
-}
+export const useLocale = () => {
+  const { t, i18n } = useTranslation();
 
-/**
- * 国际化 hook
- * @returns {UseLocaleResult} 返回国际化相关的方法和状态
- */
-export const useLocale = (): UseLocaleResult => {
-  const { t, i18n } = useTranslation()
-
-  // 初始化时从 localStorage 读取语言设置
-  useEffect(() => {
-    const savedLanguage = localStorage.getItem('language')
-    if (savedLanguage === 'en-US' && savedLanguage !== i18n.language) {
-      i18n.changeLanguage(savedLanguage)
+  const changeLang = (language: string) => {
+    if ((language === 'en-US' || language === 'vi-VN') && language !== i18n.resolvedLanguage) {
+      void i18n.changeLanguage(language);
     }
-  }, [])
+  };
 
-  // 监听语言变化，保存到 localStorage
-  useEffect(() => {
-    localStorage.setItem('language', 'en-US')
-    document.documentElement.lang = 'en'
-  }, [i18n.language])
+  return { currentLang: i18n.resolvedLanguage ?? 'en-US', changeLang, t };
+};
 
-  // 切换语言
-  const changeLang = (lang: string) => {
-    if (lang === 'en-US' && lang !== i18n.language) {
-      i18n.changeLanguage(lang)
-    }
-  }
-
-  return {
-    currentLang: i18n.language,
-    changeLang,
-    t
-  }
-}
-
-export default useLocale
+export default useLocale;

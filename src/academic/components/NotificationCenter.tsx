@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Checkbox, Input, Modal, Select, Space, Switch, Table, Tabs, Tag, Typography } from 'antd';
 import { api, body, errorMessage } from '@/services/academic';
@@ -14,6 +15,7 @@ function EventTable({ events, setEvents, disabled }: { events: EventSettings; se
   ]} />;
 }
 export default function NotificationCenter({ onUnreadChange }: { onUnreadChange: (count: number) => void }) {
+  const { t: translate } = useTranslation();
   const { message } = App.useApp();
   const [options, setOptions] = useState<NotificationOptions | null>(null);
   const [inbox, setInbox] = useState<NotificationItem[]>([]);
@@ -99,7 +101,7 @@ export default function NotificationCenter({ onUnreadChange }: { onUnreadChange:
           scroll={{ x: 'max-content' }} columns={[
             { title: 'Type', render: (_, row) => notificationLabels[row.eventType ?? 'general'] ?? row.eventType },
             { title: 'Message', dataIndex: 'message' }, { title: 'Received', render: (_, row) => new Date(row.createdAt).toLocaleString() },
-            { title: 'Status', render: (_, row) => row.readAt ? <Tag>Read</Tag> : <Button disabled={busy} onClick={() => void markRead(row)}>Mark as read</Button> },
+            { title: translate("Status"), render: (_, row) => row.readAt ? <Tag>Read</Tag> : <Button disabled={busy} onClick={() => void markRead(row)}>Mark as read</Button> },
           ]} />
       </> },
       { key: 'preferences', label: 'My preferences', children: <>{externalNotice}
@@ -114,10 +116,10 @@ export default function NotificationCenter({ onUnreadChange }: { onUnreadChange:
             finally { setBusy(false); }
           }}>Save my preferences</Button></>}
       </> },
-      { key: 'history', label: 'Delivery history', children: <>
+      { key: 'history', label: translate("Delivery history"), children: <>
         <Typography.Paragraph type="secondary">{canManage ? 'Only delivery records within your management scope are shown.' : 'Only your own delivery records are shown.'} Delivered means saved to the in-app inbox, not read by the recipient.</Typography.Paragraph>
         <Space wrap style={{ marginBottom: 16 }}>
-          <Select allowClear placeholder="Status" aria-label="Delivery status" style={{ minWidth: 130 }} value={status}
+          <Select allowClear placeholder={translate("Status")} aria-label="Delivery status" style={{ minWidth: 130 }} value={status}
             onChange={value => { setStatus(value); setPage(1); }} options={['delivered', 'suppressed', 'blocked'].map(value => ({ value, label: value }))} />
           <Select allowClear placeholder="Channel" aria-label="Delivery channel" style={{ minWidth: 180 }} value={channel}
             onChange={value => { setChannel(value); setPage(1); }} options={options?.channels.map(value => ({ value, label: channelLabels[value] }))} />
@@ -128,15 +130,15 @@ export default function NotificationCenter({ onUnreadChange }: { onUnreadChange:
         <Table<NotificationDelivery> rowKey="id" loading={logsLoading} dataSource={deliveries.list} scroll={{ x: 'max-content' }}
           pagination={{ current: page, pageSize, total: deliveries.total, onChange: (page, size) => { setPage(page); setPageSize(size); } }}
           expandable={{ expandedRowRender: row => <Table rowKey="id" dataSource={row.attempts} pagination={false} columns={[
-            { title: 'Attempted', render: (_, attempt) => new Date(attempt.at).toLocaleString() }, { title: 'Status', dataIndex: 'status' },
+            { title: 'Attempted', render: (_, attempt) => new Date(attempt.at).toLocaleString() }, { title: translate("Status"), dataIndex: 'status' },
             { title: 'Result', dataIndex: 'reason' }, { title: 'Operator reason', dataIndex: 'operatorReason' },
           ]} /> }} columns={[
             { title: 'Event / class', render: (_, row) => <>{notificationLabels[row.event.type]}<br />{row.className}</> },
-            { title: 'Student', dataIndex: 'studentName' }, { title: 'Recipient', dataIndex: 'recipientName' },
+            { title: translate("Student"), dataIndex: 'studentName' }, { title: 'Recipient', dataIndex: 'recipientName' },
             { title: 'Message', render: (_, row) => row.event.message },
             { title: 'Channel', render: (_, row) => channelLabels[row.channel] },
-            { title: 'Status', render: (_, row) => <><Tag color={row.status === 'delivered' ? 'green' : row.status === 'blocked' ? 'orange' : 'default'}>{row.status}</Tag>{row.reason}</> },
-            { title: 'Actions', render: (_, row) => row.canRetry && <Button disabled={busy} onClick={() => {
+            { title: translate("Status"), render: (_, row) => <><Tag color={row.status === 'delivered' ? 'green' : row.status === 'blocked' ? 'orange' : 'default'}>{row.status}</Tag>{row.reason}</> },
+            { title: translate("Actions"), render: (_, row) => row.canRetry && <Button disabled={busy} onClick={() => {
               setRetry(row); setRetryReason(''); requestId.current = crypto.randomUUID();
             }}>Re-check delivery</Button> },
           ]} />
@@ -162,7 +164,7 @@ export default function NotificationCenter({ onUnreadChange }: { onUnreadChange:
           }}>Save delivery policy</Button>
           <Typography.Title level={5}>Policy change history</Typography.Title>
           <Table rowKey="id" dataSource={policy.history} columns={[{ title: 'Changed', render: (_, row) => new Date(row.at).toLocaleString() },
-            { title: 'Actor', dataIndex: 'changedBy' }, { title: 'Reason', dataIndex: 'reason' }]} />
+            { title: 'Actor', dataIndex: 'changedBy' }, { title: translate("Reason"), dataIndex: 'reason' }]} />
         </>}
       </> }] : []),
     ]} />

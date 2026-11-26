@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Alert, App, Avatar, Button, Card, Form, Input, Modal, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -10,6 +11,7 @@ import type { Account, Role, StudentOption } from '@/services/academic';
 
 interface AccountInput { avatar?: string; username: string; email: string; role: Role; studentId?: string; branchIds?: string[]; classIds?: string[]; studentIds?: string[]; canGrade?: boolean; status: 'active' | 'inactive'; password?: string }
 export default observer(function Accounts() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message, modal } = App.useApp();
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -63,8 +65,8 @@ export default observer(function Accounts() {
   });
   const columns: ColumnsType<Account> = [
     { title: 'Account', dataIndex: 'username', render: (username, account) => <Space><Avatar src={account.avatar || undefined} icon={<UserOutlined />} />{username}</Space> },
-    { title: 'Email', dataIndex: 'email' },
-    { title: 'Role', dataIndex: 'role', render: (role: Role) => <Tag color={role === 'admin' ? 'purple' : role === 'teacher' ? 'blue' : 'green'}>{roleLabels[role]}</Tag> },
+    { title: translate("Email"), dataIndex: 'email' },
+    { title: translate("Role"), dataIndex: 'role', render: (role: Role) => <Tag color={role === 'admin' ? 'purple' : role === 'teacher' ? 'blue' : 'green'}>{roleLabels[role]}</Tag> },
     { title: 'Student profile', dataIndex: 'studentId', render: (id: string | null) => { const student = students.find(s => s.id === id); return student ? `${student.studentCode} · ${student.fullName}` : '—'; } },
     { title: 'Assigned scope', key: 'scope', render: (_, account) => {
       if (account.role === 'manager') return account.branchIds.map(id => branches.find(row => row.id === id)?.name ?? id).join(', ') || 'No branches';
@@ -72,22 +74,22 @@ export default observer(function Accounts() {
       if (account.role === 'parent') return account.studentIds.map(id => students.find(row => row.id === id)?.fullName ?? id).join(', ') || 'No children';
       return '—';
     } },
-    { title: 'Status', dataIndex: 'status', render: value => <Tag color={value === 'active' ? 'green' : 'default'}>{value === 'active' ? 'Active' : 'Disabled'}</Tag> },
-    { title: 'Actions', key: 'actions', render: (_, account) => <Space size={0}><Button type="link" icon={<EditOutlined />} onClick={() => openEditor(account)}>Edit</Button><Button type="link" danger icon={<DeleteOutlined />} disabled={account.id === UserStore.userInfo?.id} onClick={() => remove(account)}>Delete</Button></Space> },
+    { title: translate("Status"), dataIndex: 'status', render: value => <Tag color={value === 'active' ? 'green' : 'default'}>{value === 'active' ? 'Active' : 'Disabled'}</Tag> },
+    { title: translate("Actions"), key: 'actions', render: (_, account) => <Space size={0}><Button type="link" icon={<EditOutlined />} onClick={() => openEditor(account)}>{translate("Edit")}</Button><Button type="link" danger icon={<DeleteOutlined />} disabled={account.id === UserStore.userInfo?.id} onClick={() => remove(account)}>{translate("Delete")}</Button></Space> },
   ];
-  return <div className="academic-page"><div className="academic-heading"><div><Typography.Title level={2}>Accounts & access</Typography.Title><Typography.Text type="secondary">Create sign-in accounts and assign their role and student profile.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)} disabled={!!error}>Add account</Button></div>
+  return <div className="academic-page"><div className="academic-heading"><div><Typography.Title level={2}>{translate("Accounts & access")}</Typography.Title><Typography.Text type="secondary">Create sign-in accounts and assign their role and student profile.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)} disabled={!!error}>Add account</Button></div>
     <Alert type="info" showIcon message="Assign access to branches, classes or children"
       description="Saving parent links confirms the relationship. Access changes revoke existing sessions. Accounts with no assigned scope receive no scoped records." />
-    <Card><Space wrap style={{ marginBottom: 20 }}><Input.Search placeholder="Search username or email" allowClear value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} /><Button icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(x => x + 1)}>Refresh</Button></Space>
-      {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(x => x + 1)}>Retry</Button>} style={{ marginBottom: 16 }} />}
+    <Card><Space wrap style={{ marginBottom: 20 }}><Input.Search placeholder="Search username or email" allowClear value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} /><Button icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(x => x + 1)}>{translate("Refresh")}</Button></Space>
+      {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(x => x + 1)}>{translate("Retry")}</Button>} style={{ marginBottom: 16 }} />}
       <Table<Account> rowKey="id" columns={columns} loading={loading} dataSource={error ? [] : accounts.filter(a => `${a.username} ${a.email}`.toLowerCase().includes(search.toLowerCase()))} scroll={{ x: 1050 }} pagination={{ pageSize: 10, showTotal: total => `${total} accounts` }} />
     </Card>
     <Modal title={editing ? 'Edit account' : 'Add account'} open={editing !== undefined} onOk={save} onCancel={() => !saving && setEditing(undefined)} confirmLoading={saving} okText="Save account" destroyOnClose maskClosable={!saving}>
       <Form form={form} layout="vertical" preserve={false}>
         <Form.Item name="avatar" label="Avatar" extra="Avatar changes are saved when you save the account."><AvatarUpload disabled={saving} /></Form.Item>
-        <Form.Item name="username" label="Username" rules={[{ required: true }, { pattern: /^[a-zA-Z0-9_]{3,40}$/, message: 'Use 3–40 letters, digits, or underscores' }]}><Input maxLength={40} /></Form.Item>
-        <Form.Item name="email" label="Email" rules={[{ required: true }, { type: 'email' }]}><Input maxLength={254} /></Form.Item>
-        <Form.Item name="role" label="Role" rules={[{ required: true }]} extra={isSelf ? 'You cannot remove your own administrator access.' : undefined}><Select disabled={isSelf} options={Object.entries(roleLabels).map(([value, label]) => ({ value, label }))} /></Form.Item>
+        <Form.Item name="username" label={translate("Username")} rules={[{ required: true }, { pattern: /^[a-zA-Z0-9_]{3,40}$/, message: 'Use 3–40 letters, digits, or underscores' }]}><Input maxLength={40} /></Form.Item>
+        <Form.Item name="email" label={translate("Email")} rules={[{ required: true }, { type: 'email' }]}><Input maxLength={254} /></Form.Item>
+        <Form.Item name="role" label={translate("Role")} rules={[{ required: true }]} extra={isSelf ? 'You cannot remove your own administrator access.' : undefined}><Select disabled={isSelf} options={Object.entries(roleLabels).map(([value, label]) => ({ value, label }))} /></Form.Item>
         {role === 'student' && <Form.Item name="studentId" label="Student profile" rules={[{ required: true, message: 'Select a student profile' }]}><Select showSearch optionFilterProp="label" placeholder="Choose a student" options={students.map(s => ({ value: s.id, label: `${s.studentCode} · ${s.fullName}`, disabled: accounts.some(a => a.id !== editing?.id && a.studentId === s.id) }))} /></Form.Item>}
         {role === 'manager' && <Form.Item name="branchIds" label="Assigned branches"><Select mode="multiple" optionFilterProp="label"
           options={branches.map(row => ({ value: row.id, label: row.name, disabled: !row.active }))} /></Form.Item>}
@@ -96,7 +98,7 @@ export default observer(function Accounts() {
         {role === 'assistant' && <Form.Item name="canGrade" label="Allow grading in assigned classes" valuePropName="checked"><Switch /></Form.Item>}
         {role === 'parent' && <Form.Item name="studentIds" label="Confirmed children" extra="Confirm the guardian relationship before saving.">
           <Select mode="multiple" optionFilterProp="label" options={students.map(row => ({ value: row.id, label: `${row.studentCode} · ${row.fullName}` }))} /></Form.Item>}
-        <Form.Item name="status" label="Status" rules={[{ required: true }]}><Select disabled={isSelf} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Disabled' }]} /></Form.Item>
+        <Form.Item name="status" label={translate("Status")} rules={[{ required: true }]}><Select disabled={isSelf} options={[{ value: 'active', label: translate("Active") }, { value: 'inactive', label: 'Disabled' }]} /></Form.Item>
         <Form.Item name="password" label={editing ? 'New password' : 'Password'} extra={editing ? 'Leave blank to keep the current password.' : 'At least 8 characters.'} rules={[{ required: !editing }, { min: 8, max: 128 }]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
       </Form>
     </Modal>

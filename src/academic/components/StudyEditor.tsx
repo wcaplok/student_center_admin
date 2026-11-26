@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import QuestionFields from './QuestionFields';
 import QuestionBank from './QuestionBank';
 import { useEffect, useState } from 'react';
@@ -9,6 +10,7 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
   kind: 'assignments' | 'quizzes'; existing: Assignment | Quiz | null;
   classes: { id: string; name: string; active: boolean }[]; onSaved: () => void; onClose: () => void;
 }) {
+  const { t: translate } = useTranslation();
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,12 +54,12 @@ export default function StudyEditor({ kind, existing, classes, onSaved, onClose 
       } catch (error) { setError(errorMessage(error)); }
       finally { setBusy(false); }
     }}>
-      <Form.Item name="classId" label="Class" rules={[{ required: true }]}><Select disabled={!!existing || loading || busy}
+      <Form.Item name="classId" label={translate("Class")} rules={[{ required: true }]}><Select disabled={!!existing || loading || busy}
         options={classes.filter(row => row.active).map(row => ({ value: row.id, label: row.name }))} /></Form.Item>
-      <Form.Item name="title" label="Title" rules={[{ required: true, whitespace: true }]}><Input maxLength={200} /></Form.Item>
+      <Form.Item name="title" label={translate("Title")} rules={[{ required: true, whitespace: true }]}><Input maxLength={200} /></Form.Item>
       {kind === 'assignments' ? <>
         <Form.Item name="instructions" label="Instructions" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={4} maxLength={10000} /></Form.Item>
-        <Form.Item name="dueAt" label="Deadline" rules={[{ required: true }]}><Input type="datetime-local" /></Form.Item>
+        <Form.Item name="dueAt" label={translate("Deadline")} rules={[{ required: true }]}><Input type="datetime-local" /></Form.Item>
         <Form.Item name="maxScore" label="Maximum score" rules={[{ required: true }]}><InputNumber min={1} max={1000} /></Form.Item>
         <Form.Item name="allowLate" label="Accept late work" valuePropName="checked"><Switch /></Form.Item>
         <Form.Item name="allowResubmit" label="Allow resubmission" valuePropName="checked"><Switch /></Form.Item>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import QuestionBank from './components/QuestionBank';
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Modal, Popconfirm, Space, Table, Tabs, Tag, Typography } from 'antd';
@@ -10,6 +11,7 @@ import SubmissionWork from './components/SubmissionWork';
 import QuizPlayer from './components/QuizPlayer';
 
 export default observer(function Study() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message } = App.useApp();
   const author = UserStore.hasAnyRole(['admin', 'teacher']);
@@ -50,33 +52,33 @@ export default observer(function Study() {
   const draftActions = (row: Assignment | Quiz, resource: typeof kind) => row.canManage && !row.publishedAt && <>
     <Button disabled={busy} onClick={() => setEditor({ kind: resource, existing: row })}>Edit draft</Button>
     <Popconfirm title="Publish to this class? Published content is retained as a fixed version." onConfirm={() => mutate(`${resource}/${row.id}/publish`)}>
-      <Button type="primary" disabled={busy}>Publish</Button>
+      <Button type="primary" disabled={busy}>{translate("Publish")}</Button>
     </Popconfirm>
     <Popconfirm title="Delete this draft?" onConfirm={() => mutate(`${resource}/${row.id}`, 'DELETE')}><Button danger disabled={busy}>Delete draft</Button></Popconfirm>
   </>;
   return <div className="academic-page">
-    <div className="academic-heading"><div><Typography.Title level={2}>Assignments & quizzes</Typography.Title>
+    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Assignments & quizzes")}</Typography.Title>
       <Typography.Text type="secondary">Submit homework, follow feedback and take multiple-choice quizzes for your classes.</Typography.Text></div>
-      <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
-        {author && <Button onClick={() => setBankOpen(true)}>Question bank</Button>}
+      <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
+        {author && <Button onClick={() => setBankOpen(true)}>{translate("Question bank")}</Button>}
         {author && <Button type="primary" disabled={loading || !!error} onClick={() => setEditor({ kind, existing: null })}>Create {kind === 'assignments' ? 'assignment' : 'quiz'}</Button>}</Space>
     </div>
     {error ? <Alert type="error" showIcon message={error} /> : <Card><Tabs activeKey={kind}
       onChange={key => setKind(key as typeof kind)} items={[
-        { key: 'assignments', label: 'Homework', children: <Table<Assignment> rowKey="id" loading={loading} dataSource={assignments} scroll={{ x: 'max-content' }} columns={[
-          { title: 'Title', dataIndex: 'title' }, { title: 'Class', dataIndex: 'className' },
-          { title: 'Deadline', render: (_, row) => new Date(row.dueAt).toLocaleString() },
-          { title: 'Status', render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
-          { title: 'Actions', render: (_, row) => <Space wrap>{draftActions(row, 'assignments')}
+        { key: 'assignments', label: translate("Homework"), children: <Table<Assignment> rowKey="id" loading={loading} dataSource={assignments} scroll={{ x: 'max-content' }} columns={[
+          { title: translate("Title"), dataIndex: 'title' }, { title: translate("Class"), dataIndex: 'className' },
+          { title: translate("Deadline"), render: (_, row) => new Date(row.dueAt).toLocaleString() },
+          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
+          { title: translate("Actions"), render: (_, row) => <Space wrap>{draftActions(row, 'assignments')}
             {row.publishedAt && <Button onClick={() => setAssignment(row)}>{row.canSubmit ? 'My work' : 'Submitted work'}</Button>}</Space> },
         ]} /> },
         { key: 'quizzes', label: 'Multiple-choice quizzes', children: <Table<Quiz> rowKey="id" loading={loading} dataSource={quizzes} scroll={{ x: 'max-content' }} columns={[
-          { title: 'Title', dataIndex: 'title' }, { title: 'Class', dataIndex: 'className' },
+          { title: translate("Title"), dataIndex: 'title' }, { title: translate("Class"), dataIndex: 'className' },
           { title: 'Window', render: (_, row) => <>{new Date(row.opensAt).toLocaleString()}<br />{new Date(row.closesAt).toLocaleString()}</> },
           { title: 'Details', render: (_, row) => `${row.questionCount} questions · ${row.durationMinutes} min · ${row.maxAttempts} attempt(s)` },
-          { title: 'Status', render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
+          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
           { title: 'Best score', render: (_, row) => row.bestScore === null ? '—' : `${row.bestScore} / ${row.maxScore}` },
-          { title: 'Actions', render: (_, row) => <Space wrap>{draftActions(row, 'quizzes')}
+          { title: translate("Actions"), render: (_, row) => <Space wrap>{draftActions(row, 'quizzes')}
             {row.canAttempt && <Button type="primary" disabled={busy} onClick={async () => {
               setBusy(true);
               try { setAttempt(await api<QuizAttempt>(`/api/v1/quizzes/${row.id}/attempts`, { method: 'POST', body: body({}) })); }
@@ -92,7 +94,7 @@ export default observer(function Study() {
           </Space> },
         ]} /> },
       ]} /></Card>}
-    {bankOpen && <Modal title="Question bank" open width={1200} footer={null} onCancel={() => setBankOpen(false)}><QuestionBank /></Modal>}
+    {bankOpen && <Modal title={translate("Question bank")} open width={1200} footer={null} onCancel={() => setBankOpen(false)}><QuestionBank /></Modal>}
     {editor && <StudyEditor kind={editor.kind} existing={editor.existing} classes={classes}
       onClose={() => setEditor(null)} onSaved={() => { setEditor(null); setRevision(value => value + 1); }} />}
     {assignment && <SubmissionWork assignment={assignment} canSubmit={assignment.canSubmit} onClose={() => { setAssignment(null); setRevision(value => value + 1); }} />}
@@ -100,10 +102,10 @@ export default observer(function Study() {
       onClose={() => { setAttempt(null); setAttemptList(null); setRevision(value => value + 1); }} />}
     <Modal title="Attempts & results" open={!!attemptList && !attempt} width={800} footer={null} onCancel={() => setAttemptList(null)}>
       <Table<QuizAttempt> rowKey="id" dataSource={attemptList ?? []} columns={[
-        { title: 'Student', dataIndex: 'studentName' },
-        { title: 'Status', render: (_, row) => row.submittedAt ? 'Submitted' : 'In progress' },
-        { title: 'Score', render: (_, row) => row.score === null ? 'Awaiting result' : `${row.score} / ${row.maxScore}` },
-        { title: 'Actions', render: (_, row) => <Button onClick={async () => {
+        { title: translate("Student"), dataIndex: 'studentName' },
+        { title: translate("Status"), render: (_, row) => row.submittedAt ? 'Submitted' : 'In progress' },
+        { title: translate("Score"), render: (_, row) => row.score === null ? 'Awaiting result' : `${row.score} / ${row.maxScore}` },
+        { title: translate("Actions"), render: (_, row) => <Button onClick={async () => {
           try { setAttempt(await api<QuizAttempt>(`/api/v1/attempts/${row.id}`)); }
           catch (error) { message.error(errorMessage(error)); }
         }}>View</Button> },

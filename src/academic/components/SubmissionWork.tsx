@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, App, Button, Form, Input, InputNumber, Modal, Space, Switch, Table, Tag, Typography, Upload } from 'antd';
 import type { UploadFile } from 'antd';
@@ -15,6 +16,7 @@ const asBase64 = (file: File) => new Promise<string>((resolve, reject) => {
 });
 
 export default function SubmissionWork({ assignment, canSubmit, onClose }: { assignment: Assignment; canSubmit: boolean; onClose: () => void }) {
+  const { t: translate } = useTranslation();
   const { message } = App.useApp();
   const [rows, setRows] = useState<Submission[]>([]);
   const [own, setOwn] = useState<Submission | null>(null);
@@ -83,7 +85,7 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
     (assignment.allowLate || Date.now() <= Date.parse(assignment.dueAt));
   const versions = rows.flatMap(submission => submission.versions.map(version => ({ submission, version })));
   return <>
-    <Modal title={assignment.title} open width={950} onCancel={() => { if (!busy) onClose(); }} footer={<Button disabled={busy} onClick={onClose}>Close</Button>}>
+    <Modal title={assignment.title} open width={950} onCancel={() => { if (!busy) onClose(); }} footer={<Button disabled={busy} onClick={onClose}>{translate("Close")}</Button>}>
       <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{assignment.instructions}</Typography.Paragraph>
       <Typography.Paragraph type="secondary">Due {new Date(assignment.dueAt).toLocaleString()} · Maximum score {assignment.maxScore}</Typography.Paragraph>
       {error && <Alert type="error" message={error} action={<Button disabled={busy} onClick={() => setRevision(value => value + 1)}>Reload saved work</Button>} />}
@@ -130,11 +132,11 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
             {pendingSubmit ? 'Retry submission' : 'Submit assignment'}</Button></Space>
       </Space>}
       <Table rowKey={row => row.version.id} loading={loading} dataSource={versions} scroll={{ x: 'max-content' }} columns={[
-        { title: 'Student', render: (_, row) => row.submission.studentName },
+        { title: translate("Student"), render: (_, row) => row.submission.studentName },
         { title: 'Submitted', render: (_, row) => new Date(row.version.submittedAt).toLocaleString() },
         { title: 'Timing', render: (_, row) => <Tag color={row.version.late ? 'orange' : 'green'}>{row.version.late ? 'Late' : 'On time'}</Tag> },
-        { title: 'Score', render: (_, row) => row.version.grade ? `${row.version.grade.score} / ${assignment.maxScore}${row.version.grade.publishedAt ? '' : ' (draft)'}` : 'Awaiting result' },
-        { title: 'Actions', render: (_, row) => <Button onClick={() => {
+        { title: translate("Score"), render: (_, row) => row.version.grade ? `${row.version.grade.score} / ${assignment.maxScore}${row.version.grade.publishedAt ? '' : ' (draft)'}` : 'Awaiting result' },
+        { title: translate("Actions"), render: (_, row) => <Button onClick={() => {
           gradeForm.resetFields(); gradeForm.setFieldsValue({ score: row.version.grade?.score, feedback: row.version.grade?.feedback ?? '',
             publish: !!row.version.grade?.publishedAt });
           setSelected(row);
@@ -143,7 +145,7 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
     </Modal>
     <Modal title={selected ? `${selected.submission.studentName} · Submitted work` : 'Submitted work'} open={!!selected}
       width={760} onCancel={() => { if (!busy) setSelected(null); }} footer={<Space>
-        <Button disabled={busy} onClick={() => setSelected(null)}>Close</Button>
+        <Button disabled={busy} onClick={() => setSelected(null)}>{translate("Close")}</Button>
         {selected?.submission.canGrade && <Button type="primary" loading={busy} onClick={() => gradeForm.submit()}>Save grade</Button>}
       </Space>}>
       <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{selected?.version.content}</Typography.Paragraph>
@@ -161,10 +163,9 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
         finally { setBusy(false); }
       }}>
         <Form.Item name="score" label={`Score (maximum ${assignment.maxScore})`} rules={[{ required: true }]}><InputNumber min={0} max={assignment.maxScore} /></Form.Item>
-        <Form.Item name="feedback" label="Feedback"><Input.TextArea maxLength={4000} /></Form.Item>
+        <Form.Item name="feedback" label={translate("Feedback")}><Input.TextArea maxLength={4000} /></Form.Item>
         <Form.Item name="publish" label="Publish result to student and parents" valuePropName="checked"><Switch /></Form.Item>
-      </Form> : selected?.version.grade && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', marginTop: 16 }}>
-        Score {selected.version.grade.score} / {assignment.maxScore}<br />{selected.version.grade.feedback}
+      </Form> : selected?.version.grade && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', marginTop: 16 }}>{translate("Score")}{selected.version.grade.score} / {assignment.maxScore}<br />{selected.version.grade.feedback}
       </Typography.Paragraph>}
     </Modal>
     <Modal title="Photo preview" open={!!preview} footer={null} onCancel={() => setPreview(undefined)}>

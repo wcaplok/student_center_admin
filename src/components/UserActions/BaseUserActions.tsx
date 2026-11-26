@@ -46,7 +46,7 @@ export const useUserActions = () => {
     {
       key: 'profile',
       icon: <UserOutlined />,
-      label: 'My account'
+      label: t('My account')
     },
     {
       type: 'divider'
@@ -54,7 +54,7 @@ export const useUserActions = () => {
     {
       key: 'logout',
       icon: <LogoutOutlined />,
-      label: 'Sign out'
+      label: t('Sign out')
     }
   ]
 

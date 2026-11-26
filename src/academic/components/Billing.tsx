@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { centerToday } from '@/services/enrollments';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Checkbox, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
@@ -13,6 +14,7 @@ const policy = (mode?: string) => mode === 'fixed_period'
 export default function Billing({ classes, onGenerated }: {
   classes: { id: string; name: string; active: boolean }[]; onGenerated: () => void;
 }) {
+  const { t: translate } = useTranslation();
   const today = centerToday();
   const [year, month] = today.split('-').map(Number);
   const periodEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
@@ -58,11 +60,11 @@ export default function Billing({ classes, onGenerated }: {
     setDirty(true); setReviewed(false);
   };
   const historyColumns = [
-    { title: 'Student', dataIndex: 'studentName' }, { title: 'Units', dataIndex: 'units' },
+    { title: translate("Student"), dataIndex: 'studentName' }, { title: 'Units', dataIndex: 'units' },
     { title: 'Base', render: (_: unknown, row: BillingItem) => money(row.baseAmount) },
     { title: 'Discount', render: (_: unknown, row: BillingItem) => <>{money(row.discount)}<br />{row.discountReason}</> },
     { title: 'Charge', render: (_: unknown, row: BillingItem) => money(row.amount) },
-    { title: 'Status', render: (_: unknown, row: BillingItem) => <><Tag>{row.status}</Tag>{row.reason}</> },
+    { title: translate("Status"), render: (_: unknown, row: BillingItem) => <><Tag>{row.status}</Tag>{row.reason}</> },
   ];
   return <>
     <Space wrap style={{ marginBottom: 16 }}><Button loading={loading} disabled={busy} onClick={() => setRefresh(value => value + 1)}>Refresh billing</Button></Space>
@@ -71,11 +73,11 @@ export default function Billing({ classes, onGenerated }: {
       { key: 'plans', label: 'Billing plans', children: <>
         <Button type="primary" disabled={busy || loading || !!error} style={{ marginBottom: 16 }} onClick={() => openPlan('new')}>Create billing plan</Button>
         <Table<BillingPlan> rowKey="id" dataSource={plans} loading={loading} scroll={{ x: 'max-content' }} columns={[
-          { title: 'Plan', dataIndex: 'name' }, { title: 'Class', dataIndex: 'className' },
+          { title: 'Plan', dataIndex: 'name' }, { title: translate("Class"), dataIndex: 'className' },
           { title: 'Calculation', render: (_, row) => modes.find(mode => mode.value === row.mode)?.label },
           { title: 'Rate', render: (_, row) => money(row.rate) },
-          { title: 'Status', render: (_, row) => <Tag>{row.active ? 'Active' : 'Archived'}</Tag> },
-          { title: 'Actions', render: (_, row) => row.active && <Space><Button disabled={busy} onClick={() => openPlan(row)}>Edit plan</Button>
+          { title: translate("Status"), render: (_, row) => <Tag>{row.active ? 'Active' : 'Archived'}</Tag> },
+          { title: translate("Actions"), render: (_, row) => row.active && <Space><Button disabled={busy} onClick={() => openPlan(row)}>Edit plan</Button>
             <Button danger disabled={busy} onClick={() => { setArchiving(row); setArchiveReason(''); setEditorError(''); }}>Archive plan</Button></Space> },
         ]} />
       </> },
@@ -100,7 +102,7 @@ export default function Billing({ classes, onGenerated }: {
           <Space wrap align="start">
             <Form.Item name="periodStart" label="Period start (inclusive)" rules={[{ required: true }]}><Input type="date" /></Form.Item>
             <Form.Item name="periodEnd" label="Period end (inclusive)" rules={[{ required: true }]}><Input type="date" /></Form.Item>
-            <Form.Item name="dueDate" label="Due date" rules={[{ required: true }]}><Input type="date" /></Form.Item>
+            <Form.Item name="dueDate" label={translate("Due date")} rules={[{ required: true }]}><Input type="date" /></Form.Item>
           </Space>
           <Form.Item><Button htmlType="submit" loading={busy} disabled={loading || !!result}>{dirty ? 'Recalculate preview' : 'Preview charges'}</Button></Form.Item>
         </Form>
@@ -112,7 +114,7 @@ export default function Billing({ classes, onGenerated }: {
               ? <Typography.Paragraph>Participation snapshot: {new Date(row.eligibilityAsOf).toLocaleString()}</Typography.Paragraph>
               : <ul>{row.sessionDetails.map(session => <li key={session.id}>{new Date(session.startsAt).toLocaleString()}</li>)}</ul> }}
             scroll={{ x: 'max-content' }} columns={[
-            { title: 'Student', dataIndex: 'studentName' }, { title: 'Units', dataIndex: 'units' },
+            { title: translate("Student"), dataIndex: 'studentName' }, { title: 'Units', dataIndex: 'units' },
             { title: 'Base', render: (_, row) => money(row.baseAmount) },
             { title: 'Discount (VND)', render: (_, row) => ['ready', 'waived'].includes(row.status) ? <InputNumber min={0} max={row.baseAmount} precision={0}
               aria-label={'Discount for ' + row.studentName} disabled={busy}
@@ -123,7 +125,7 @@ export default function Billing({ classes, onGenerated }: {
               value={discounts.find(value => value.studentId === row.studentId)?.reason ?? row.discountReason}
               onChange={e => updateDiscount(row, { reason: e.target.value })} /> : '—' },
             { title: 'Charge', render: (_, row) => money(row.amount) },
-            { title: 'Status', render: (_, row) => <><Tag>{row.status}</Tag>{row.reason}
+            { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.reason}
               {row.manualChargeIds.length > 0 && <Alert type="warning" message={row.manualChargeIds.length + ' manual charge(s) due within this period; check for overlap.'} />}</> },
           ]} />
           <Checkbox checked={reviewed} disabled={dirty || busy} onChange={e => setReviewed(e.target.checked)}>
@@ -152,7 +154,7 @@ export default function Billing({ classes, onGenerated }: {
           { title: 'Class / plan', render: (_, row) => <>{row.className}<br />{row.planName} · v{row.planRevision}</> },
           { title: 'Period', render: (_, row) => row.periodStart + ' – ' + row.periodEnd },
           { title: 'Charges / waivers', render: (_, row) => row.chargeCount + ' / ' + row.waivedCount },
-          { title: 'Total', render: (_, row) => money(row.total) },
+          { title: translate("Total"), render: (_, row) => money(row.total) },
         ]} /> },
     ]} />
     <Modal open={!!editing} title={editing === 'new' ? 'Create billing plan' : 'Edit billing plan'} confirmLoading={busy}
@@ -167,7 +169,7 @@ export default function Billing({ classes, onGenerated }: {
         } catch (error) { setEditorError(errorMessage(error)); }
         finally { setBusy(false); }
       }}>
-        <Form.Item name="classId" label="Class" rules={[{ required: true }]}><Select disabled={editing !== 'new'}
+        <Form.Item name="classId" label={translate("Class")} rules={[{ required: true }]}><Select disabled={editing !== 'new'}
           options={classes.filter(row => row.active).map(row => ({ value: row.id, label: row.name }))} /></Form.Item>
         <Form.Item name="name" label="Plan name" rules={[{ required: true, whitespace: true }]}><Input maxLength={150} /></Form.Item>
         <Form.Item name="mode" label="Calculation" rules={[{ required: true }]}><Select options={modes} /></Form.Item>

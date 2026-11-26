@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 import { api, body, errorMessage } from '@/services/academic';
@@ -7,6 +8,7 @@ type Entry = { studentId: string; name: string; status: keyof typeof labels; lat
 type Attendance = { version?: number; finalizedAt: string | null; taughtContent: string; entries: Entry[]; canEdit: boolean };
 
 export default function SessionAttendance({ sessionId, topic, onClose }: { sessionId: string; topic: string; onClose: () => void }) {
+  const { t: translate } = useTranslation();
   const endpoint = `/api/v1/sessions/${sessionId}/attendance`;
   const [attendance, setAttendance] = useState<Attendance>();
   const [error, setError] = useState('');
@@ -43,7 +45,7 @@ export default function SessionAttendance({ sessionId, topic, onClose }: { sessi
   const editable = attendance?.canEdit && !busy;
   return <Modal title={`Attendance · ${topic}`} open width={880} onCancel={() => { if (!busy) onClose(); }}
     footer={<Space wrap>
-      <Button disabled={busy} onClick={onClose}>Close</Button>
+      <Button disabled={busy} onClick={onClose}>{translate("Close")}</Button>
       {attendance?.canEdit && <Button loading={busy} disabled={!!attendance.finalizedAt && !reason.trim()} onClick={() => void submit(false)}>
         {attendance.finalizedAt ? 'Save correction' : 'Save draft'}
       </Button>}
@@ -61,10 +63,10 @@ export default function SessionAttendance({ sessionId, topic, onClose }: { sessi
         readOnly={!editable} onChange={event => setAttendance({ ...attendance, taughtContent: event.target.value })} />
       <Table<Entry> size="small" pagination={false} rowKey="studentId" dataSource={attendance.entries} scroll={{ x: 'max-content' }}
         columns={[
-          { title: 'Student', render: (_, row) => <>{row.name}{row.makeupBookingId && <Tag color="blue">Makeup</Tag>}
+          { title: translate("Student"), render: (_, row) => <>{row.name}{row.makeupBookingId && <Tag color="blue">{translate("Makeup")}</Tag>}
             {row.leaveReason && <div><Tag color="orange">Leave approved</Tag>{row.leaveReason}</div>}
-            {row.makeupStatus && <div><Tag color={row.makeupStatus === 'completed' ? 'green' : 'blue'}>Makeup {row.makeupStatus}</Tag></div>}</> },
-          { title: 'Status', render: (_, row) => attendance.canEdit ? <Select aria-label={`Attendance for ${row.name}`} value={row.status}
+            {row.makeupStatus && <div><Tag color={row.makeupStatus === 'completed' ? 'green' : 'blue'}>{translate("Makeup")}{row.makeupStatus}</Tag></div>}</> },
+          { title: translate("Status"), render: (_, row) => attendance.canEdit ? <Select aria-label={`Attendance for ${row.name}`} value={row.status}
             disabled={!editable} style={{ minWidth: 165 }}
             options={Object.entries(labels).map(([value, label]) => ({ value, label }))}
             onChange={status => update(row.studentId, { status, lateMinutes: status === 'late' ? row.lateMinutes : null })} /> : labels[row.status] },

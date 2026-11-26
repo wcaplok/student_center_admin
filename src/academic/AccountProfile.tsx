@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { App, Button, Card, Descriptions, Form, Input, Tag, Typography } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -8,6 +9,7 @@ import type { UserInfo } from '@/services/auth';
 import AvatarUpload from '@/components/AvatarUpload';
 
 export default observer(function AccountProfile() {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const { message } = App.useApp();
   const [saving, setSaving] = useState(false);
@@ -30,14 +32,14 @@ export default observer(function AccountProfile() {
     catch (error) { message.error(errorMessage(error)); }
     finally { setSaving(false); }
   };
-  return <div className="academic-page"><Typography.Title level={2}>My account</Typography.Title>
+  return <div className="academic-page"><Typography.Title level={2}>{translate("My account")}</Typography.Title>
     <Card title="Avatar"><AvatarUpload value={avatar} onChange={setAvatar} disabled={avatarSaving} /><Button type="primary" style={{ marginTop: 16 }} disabled={avatar === (user?.avatar || '')} loading={avatarSaving} onClick={saveAvatar}>Save avatar</Button><Button style={{ marginLeft: 8 }} disabled={avatarSaving || avatar === (user?.avatar || '')} onClick={() => setAvatar(user?.avatar || '')}>Discard changes</Button></Card>
-    <Card title="Account details"><Descriptions column={{ xs: 1, sm: 2 }}><Descriptions.Item label="Username">{user?.username}</Descriptions.Item><Descriptions.Item label="Email">{user?.email}</Descriptions.Item><Descriptions.Item label="Role"><Tag color="blue">{roleLabels[user?.roles[0] as Role]}</Tag></Descriptions.Item></Descriptions></Card>
-    <Card title="Change password"><Form layout="vertical" onFinish={save} style={{ maxWidth: 420 }}>
-      <Form.Item name="oldPassword" label="Current password" rules={[{ required: true }]}><Input.Password autoComplete="current-password" maxLength={128} /></Form.Item>
-      <Form.Item name="newPassword" label="New password" rules={[{ required: true }, { min: 8, max: 128 }]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
+    <Card title="Account details"><Descriptions column={{ xs: 1, sm: 2 }}><Descriptions.Item label={translate("Username")}>{user?.username}</Descriptions.Item><Descriptions.Item label={translate("Email")}>{user?.email}</Descriptions.Item><Descriptions.Item label={translate("Role")}><Tag color="blue">{roleLabels[user?.roles[0] as Role]}</Tag></Descriptions.Item></Descriptions></Card>
+    <Card title={translate("Change password")}><Form layout="vertical" onFinish={save} style={{ maxWidth: 420 }}>
+      <Form.Item name="oldPassword" label={translate("Current password")} rules={[{ required: true }]}><Input.Password autoComplete="current-password" maxLength={128} /></Form.Item>
+      <Form.Item name="newPassword" label={translate("New password")} rules={[{ required: true }, { min: 8, max: 128 }]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
       <Form.Item name="confirmPassword" label="Confirm new password" dependencies={['newPassword']} rules={[{ required: true }, ({ getFieldValue }) => ({ validator: (_, value) => value === getFieldValue('newPassword') ? Promise.resolve() : Promise.reject(new Error('Passwords do not match')) })]}><Input.Password autoComplete="new-password" maxLength={128} /></Form.Item>
-      <Button type="primary" htmlType="submit" loading={saving}>Change password</Button><Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>Changing your password signs out all your sessions.</Typography.Paragraph>
+      <Button type="primary" htmlType="submit" loading={saving}>{translate("Change password")}</Button><Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>Changing your password signs out all your sessions.</Typography.Paragraph>
     </Form></Card>
   </div>;
 });
