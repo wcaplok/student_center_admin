@@ -63,7 +63,8 @@ export const useUserActions = () => {
     {
       key: 'en-US',
       label: t('common.language.en')
-    }
+    },
+    { key: 'vi-VN', label: 'Tiếng Việt' }
   ]
 
   // 用户菜单点击处理
