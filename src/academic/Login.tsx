@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import logo from '@/assets/logo.png';
 import { useState } from 'react';
 import { Alert, App, Button, Card, Checkbox, Form, Input, Typography } from 'antd';
-import { LockOutlined, ReadOutlined, UserOutlined } from '@ant-design/icons';
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { authService } from '@/services/auth';
@@ -22,7 +23,7 @@ export default function Login() {
       navigate(result.user.roles.includes('student') ? '/my-profile' : result.user.roles.some(role => ['admin', 'teacher'].includes(role)) ? '/dashboard' : '/center', { replace: true });
     } catch (error) { setError(errorMessage(error)); } finally { setLoading(false); }
   };
-  return <div className="academic-login"><div className="academic-login-intro"><div className="academic-brand"><ReadOutlined /> Student Admin</div><Typography.Title>One place for your<br />student community.</Typography.Title><Typography.Paragraph>Keep academic records organized and give every person the access they need.</Typography.Paragraph><div className="academic-login-roles"><span>Administrator · Manage & oversee</span><span>Teacher · View & update</span><span>Student · View your own profile</span></div></div>
+  return <div className="academic-login"><div className="academic-login-intro"><div className="academic-brand"><img src={logo} alt="" width={40} height={40} style={{ objectFit: 'contain' }} /> Student Admin</div><Typography.Title>One place for your<br />student community.</Typography.Title><Typography.Paragraph>Keep academic records organized and give every person the access they need.</Typography.Paragraph><div className="academic-login-roles"><span>Administrator · Manage & oversee</span><span>Teacher · View & update</span><span>Student · View your own profile</span></div></div>
     <Card className="academic-login-card"><Typography.Title level={2}>{translate("Welcome back")}</Typography.Title><Typography.Paragraph type="secondary">{translate("Sign in with your university account.")}</Typography.Paragraph>
       {error && <Alert showIcon type="error" message={error} style={{ marginBottom: 20 }} />}
       <Form layout="vertical" onFinish={login} initialValues={{ remember: false }} requiredMark={false}>

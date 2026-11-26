@@ -10,7 +10,7 @@ import { ParticlesOptions } from '@/config/particles';
 import { authService } from '@/services/auth';
 import LanguageSwitch from '@/components/LanguageSwitch';
 import TypeWriter from '@/components/TypeWriter';
-import logo from '@/assets/logo.svg';
+import logo from '@/assets/logo.png';
 import '../login/index.scss';
 import { RouteConfig } from '@/types/route';
 import PageTransition from '@/components/PageTransition';

@@ -15,8 +15,8 @@ const Logo: React.FC<LogoProps> = observer(({ collapsed }) => {
         <div className="flex items-center gap-2 px-4 py-3">
             <img 
                 src={logo} 
-                alt="logo" 
-                className="w-8 h-8"
+                alt="Student Admin"
+                className="w-8 h-8 shrink-0 object-contain"
                 style={{ 
                     filter: `drop-shadow(0 0 2px ${ConfigStore.currentPresetColor})`
                 }} 
