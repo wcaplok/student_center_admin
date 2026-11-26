@@ -47,7 +47,7 @@ export default observer(function Students() {
   };
   const view = async (record: Student) => {
     try { setSelected(await api<Student>(`/api/students/${record.id}`)); }
-    catch (error) { message.error(errorMessage(error)); }
+    catch (error) { message.error(translate(errorMessage(error))); }
   };
   const save = async () => {
     if (editing === undefined || (editing ? !canEdit : !canCreate)) return;
@@ -59,52 +59,52 @@ export default observer(function Students() {
       if (selected?.id === updated.id) setSelected(updated);
       message.success(editing ? 'Student updated' : 'Student created');
       setEditing(undefined); reload();
-    } catch (error) { message.error(errorMessage(error)); }
+    } catch (error) { message.error(translate(errorMessage(error))); }
     finally { setSaving(false); }
   };
   const remove = (record: Student) => modal.confirm({
     title: `Delete ${record.fullName}?`, content: `Student ${record.studentCode} will be permanently deleted.`,
-    okText: 'Delete student', okButtonProps: { danger: true },
+    okText: translate("Delete student"), okButtonProps: { danger: true },
     onOk: async () => {
       try {
         await api(`/api/students/${record.id}`, { method: 'DELETE' });
-        message.success('Student deleted');
+        message.success(translate("Student deleted"));
         if (result.list.length === 1 && query.current > 1) setQuery(q => ({ ...q, current: q.current - 1 })); else reload();
-      } catch (error) { message.error(errorMessage(error)); throw error; }
+      } catch (error) { message.error(translate(errorMessage(error))); throw error; }
     },
   });
   const columns: ColumnsType<Student> = [
     { title: translate("Student"), key: 'student', width: 230, render: (_, s) => <><Button type="link" style={{ padding: 0 }} onClick={() => view(s)}>{s.fullName}</Button><div className="academic-muted">{s.studentCode}</div></> },
     { title: translate("Email"), dataIndex: 'email', width: 220 },
-    { title: 'Major / Class', key: 'class', width: 220, render: (_, s) => <>{s.major}<div className="academic-muted">{s.className}</div></> },
-    { title: 'Enrollment', dataIndex: 'enrollmentYear', width: 110 },
-    { title: translate("Status"), dataIndex: 'status', width: 120, render: (status: Student['status']) => <Tag color={statusColors[status]}>{statusLabels[status]}</Tag> },
+    { title: translate("Major / Class"), key: 'class', width: 220, render: (_, s) => <>{s.major}<div className="academic-muted">{s.className}</div></> },
+    { title: translate("Enrollment"), dataIndex: 'enrollmentYear', width: 110 },
+    { title: translate("Status"), dataIndex: 'status', width: 120, render: (status: Student['status']) => <Tag color={statusColors[status]}>{translate(statusLabels[status])}</Tag> },
     { title: translate("Actions"), key: 'actions', width: 240, render: (_, s) => <Space size={0}>
-      <Button type="link" icon={<EyeOutlined />} onClick={() => view(s)}>View</Button>
+      <Button type="link" icon={<EyeOutlined />} onClick={() => view(s)}>{translate("View")}</Button>
       {canEdit && <Button type="link" icon={<EditOutlined />} onClick={() => openEditor(s)}>{translate("Edit")}</Button>}
       {canDelete && <Button type="link" danger icon={<DeleteOutlined />} onClick={() => remove(s)}>{translate("Delete")}</Button>}
     </Space> },
   ];
   return <div className="academic-page">
-    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Students")}</Typography.Title><Typography.Text type="secondary">Manage student records, academic information, and enrollment.</Typography.Text></div>
+    <div className="academic-heading"><div><Typography.Title level={2}>{translate("Students")}</Typography.Title><Typography.Text type="secondary">{translate("Manage student records, academic information, and enrollment.")}</Typography.Text></div>
       {canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>{translate("Add student")}</Button>}
     </div>
     {!canDelete && <Alert type="info" showIcon message={canEdit ? 'Teacher access' : 'Scoped access'}
       description={canEdit ? 'You can view and update student records. Only administrators can add or delete students and manage accounts.' : 'You can view students within your assigned scope.'} />}
     <Card>
       <Space wrap style={{ marginBottom: 20, width: '100%' }}>
-        <Input.Search prefix={<SearchOutlined />} placeholder="Search ID, name, email, or class" aria-label="Search students" value={search} onChange={e => setSearch(e.target.value)} onSearch={value => setQuery(q => ({ ...q, search: value.trim(), current: 1 }))} allowClear style={{ width: 310, maxWidth: '100%' }} />
-        <Select aria-label="Filter by status" placeholder="All statuses" allowClear style={{ width: 155 }} value={query.status || undefined} onChange={value => setQuery(q => ({ ...q, status: value || '', current: 1 }))} options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))} />
-        <Select aria-label="Filter by major" placeholder="All majors" allowClear style={{ width: 215 }} value={query.major || undefined} onChange={value => setQuery(q => ({ ...q, major: value || '', current: 1 }))} options={result.majors.map(value => ({ value, label: value }))} />
-        <Button onClick={() => { setSearch(''); setQuery({ search: '', status: '', major: '', current: 1, pageSize: 10 }); }}>Reset</Button>
+        <Input.Search prefix={<SearchOutlined />} placeholder={translate("Search ID, name, email, or class")} aria-label={translate("Search students")} value={search} onChange={e => setSearch(e.target.value)} onSearch={value => setQuery(q => ({ ...q, search: value.trim(), current: 1 }))} allowClear style={{ width: 310, maxWidth: '100%' }} />
+        <Select aria-label={translate("Filter by status")} placeholder={translate("All statuses")} allowClear style={{ width: 155 }} value={query.status || undefined} onChange={value => setQuery(q => ({ ...q, status: value || '', current: 1 }))} options={Object.entries(statusLabels).map(([value, label]) => ({ value, label: translate(label) }))} />
+        <Select aria-label={translate("Filter by major")} placeholder={translate("All majors")} allowClear style={{ width: 215 }} value={query.major || undefined} onChange={value => setQuery(q => ({ ...q, major: value || '', current: 1 }))} options={result.majors.map(value => ({ value, label: value }))} />
+        <Button onClick={() => { setSearch(''); setQuery({ search: '', status: '', major: '', current: 1, pageSize: 10 }); }}>{translate("Reset")}</Button>
         <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>{translate("Refresh")}</Button>
       </Space>
-      {error && <Alert type="error" showIcon message={error} action={<Button onClick={reload}>{translate("Retry")}</Button>} style={{ marginBottom: 16 }} />}
+      {error && <Alert type="error" showIcon message={translate(error)} action={<Button onClick={reload}>{translate("Retry")}</Button>} style={{ marginBottom: 16 }} />}
       <Table<Student> rowKey="id" columns={columns} dataSource={error ? [] : result.list} loading={loading} scroll={{ x: 1150 }} locale={{ emptyText: error ? 'Unable to load student records' : 'No students found' }} pagination={{ current: query.current, pageSize: query.pageSize, total: result.total, showSizeChanger: true, showTotal: total => `${total} students`, onChange: (current, pageSize) => setQuery(q => ({ ...q, current, pageSize })) }} />
     </Card>
-    <Modal title={editing ? 'Edit student' : 'Add student'} open={editing !== undefined} onCancel={() => !saving && setEditing(undefined)} onOk={save} confirmLoading={saving} okText={editing ? 'Save changes' : 'Create student'} width={720} destroyOnClose maskClosable={!saving}>
+    <Modal title={editing ? 'Edit student' : translate("Add student")} open={editing !== undefined} onCancel={() => !saving && setEditing(undefined)} onOk={save} confirmLoading={saving} okText={editing ? 'Save changes' : 'Create student'} width={720} destroyOnClose maskClosable={!saving}>
       <Form form={form} layout="vertical" requiredMark="optional" preserve={false}><StudentForm /></Form>
     </Modal>
-    <Drawer title="Student profile" open={!!selected} onClose={() => setSelected(null)} width={Math.min(760, window.innerWidth)}>{selected && <StudentDetails student={selected} />}</Drawer>
+    <Drawer title={translate("Student profile")} open={!!selected} onClose={() => setSelected(null)} width={Math.min(760, window.innerWidth)}>{selected && <StudentDetails student={selected} />}</Drawer>
   </div>;
 });

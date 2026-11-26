@@ -53,7 +53,7 @@ export default function SessionAttendance({ sessionId, topic, onClose }: { sessi
         disabled={!attendance.taughtContent.trim() || attendance.entries.some(row => row.status === 'unmarked')}
         onClick={() => void submit(true)}>{translate("Finalize attendance")}</Button>}
     </Space>}>
-    {error && <Alert type="error" showIcon message={error} action={<Button disabled={busy} onClick={() => {
+    {error && <Alert type="error" showIcon message={translate(error)} action={<Button disabled={busy} onClick={() => {
       setError(''); setAttendance(undefined); setReload(value => value + 1);
     }}>{translate("Reload")}</Button>} />}
     {!attendance && !error && <Typography.Paragraph>{translate("Loading attendance…")}</Typography.Paragraph>}

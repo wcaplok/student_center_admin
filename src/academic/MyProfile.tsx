@@ -18,8 +18,8 @@ export default function MyProfile() {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [revision]);
-  return <div className="academic-page"><div className="academic-heading"><div><Typography.Title level={2}>{translate("My student profile")}</Typography.Title><Typography.Text type="secondary">Your academic record and contact information.</Typography.Text></div><Button loading={loading} onClick={() => setRevision(x => x + 1)}>{translate("Refresh")}</Button></div>
-    <Alert type="info" showIcon message="Read-only access" description="You can view only your own profile. Contact your teacher or administrator to request a correction." />
-    <Card>{loading ? <Skeleton active /> : error ? <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(x => x + 1)}>{translate("Retry")}</Button>} /> : student && <StudentDetails student={student} />}</Card>
+  return <div className="academic-page"><div className="academic-heading"><div><Typography.Title level={2}>{translate("My student profile")}</Typography.Title><Typography.Text type="secondary">{translate("Your academic record and contact information.")}</Typography.Text></div><Button loading={loading} onClick={() => setRevision(x => x + 1)}>{translate("Refresh")}</Button></div>
+    <Alert type="info" showIcon message={translate("Read-only access")} description={translate("You can view only your own profile. Contact your teacher or administrator to request a correction.")} />
+    <Card>{loading ? <Skeleton active /> : error ? <Alert type="error" showIcon message={translate(error)} action={<Button onClick={() => setRevision(x => x + 1)}>{translate("Retry")}</Button>} /> : student && <StudentDetails student={student} />}</Card>
   </div>;
 }

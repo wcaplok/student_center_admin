@@ -82,21 +82,21 @@ export default observer(function LearningRequests() {
     setBusy(true);
     try {
       await api(`/api/v1/${path}`, { method: 'POST', body: body(data) });
-      setRevision(value => value + 1); message.success('Saved'); return true;
-    } catch (error) { message.error(errorMessage(error)); return false; }
+      setRevision(value => value + 1); message.success(translate("Saved")); return true;
+    } catch (error) { message.error(translate(errorMessage(error))); return false; }
     finally { setBusy(false); }
   };
   const requestColumns = [
     { title: translate("Student"), dataIndex: 'studentName' }, { title: translate('Session'), dataIndex: 'sessionLabel' },
     { title: translate("Reason"), dataIndex: 'reason' },
-    { title: translate("Status"), render: (_: unknown, row: Request) => <><Tag>{row.status}</Tag>{row.decisionReason}</> },
+    { title: translate("Status"), render: (_: unknown, row: Request) => <><Tag>{translate(`status.${row.status}`, { defaultValue: row.status })}</Tag>{row.decisionReason}</> },
     { title: translate("Actions"), render: (_: unknown, row: Request) => row.status === 'pending' && <Space wrap>
       {approver && <>
         <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/decision`, { status: 'approved' })}>{translate("Approve")}</Button>
         <Button disabled={busy} onClick={() => { setRejectReason(''); setRejection(row); }}>{translate("Reject")}</Button>
       </>}
       {role === 'parent' && row.requestedBy === UserStore.userInfo?.id &&
-        <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/withdraw`)}>Withdraw</Button>}
+        <Button disabled={busy} onClick={() => void mutate(`leave-requests/${row.id}/withdraw`)}>{translate("Withdraw")}</Button>}
     </Space> },
   ];
   const bookedAbsence = (absence: Absence) => bookings.find(row => row.studentId === absence.studentId &&
@@ -104,34 +104,34 @@ export default observer(function LearningRequests() {
 
   return <div className="academic-page">
     <div className="academic-heading"><div><Typography.Title level={2}>{translate("Leave & makeup")}</Typography.Title>
-      <Typography.Text type="secondary">Request an absence, follow approval and attend a makeup session in another class.</Typography.Text></div>
+      <Typography.Text type="secondary">{translate("Request an absence, follow approval and attend a makeup session in another class.")}</Typography.Text></div>
       <Space wrap><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
-        {role === 'parent' && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setRequestOpen(true); }}>Request leave</Button>}
+        {role === 'parent' && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setRequestOpen(true); }}>{translate("Request leave")}</Button>}
       </Space>
     </div>
-    {error ? <Alert type="error" showIcon message={error} /> : <Card>
+    {error ? <Alert type="error" showIcon message={translate(error)} /> : <Card>
       <Tabs items={[
         { key: 'leave', label: translate("Leave requests"), children: <Table<Request> rowKey="id" loading={loading} dataSource={requests} columns={requestColumns} scroll={{ x: 'max-content' }} /> },
         ...(['admin', 'manager', 'parent', 'student'].includes(role || '') ? [{
           key: 'enrollment-changes', label: translate('Study breaks & withdrawal'), children: <EnrollmentChanges revision={revision} onChanged={() => setRevision(value => value + 1)} />,
         }] : []),
-        ...(family ? [{ key: 'absences', label: 'Makeup eligibility', children: <Table<Absence>
+        ...(family ? [{ key: 'absences', label: translate("Makeup eligibility"), children: <Table<Absence>
           rowKey={row => `${row.sourceSessionId}:${row.studentId}`} loading={loading} dataSource={absences} scroll={{ x: 'max-content' }}
-          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
-            { title: translate("Makeup"), render: (_, row) => bookedAbsence(row) ? <Tag>{bookedAbsence(row)?.status}</Tag> :
-              <Button disabled={busy} onClick={() => setSelectedAbsence(row)}>Choose session</Button> }]} /> }] : []),
+          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: translate("Original absence"), dataIndex: 'sessionLabel' },
+            { title: translate("Makeup"), render: (_, row) => bookedAbsence(row) ? <Tag>{translate(`status.${bookedAbsence(row)?.status ?? ''}`, { defaultValue: bookedAbsence(row)?.status ?? '' })}</Tag> :
+              <Button disabled={busy} onClick={() => setSelectedAbsence(row)}>{translate("Choose session")}</Button> }]} /> }] : []),
         { key: 'bookings', label: translate("Makeup bookings"), children: <Table<Booking> rowKey="id" loading={loading} dataSource={bookings} scroll={{ x: 'max-content' }}
-          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: 'Original absence', dataIndex: 'sessionLabel' },
-            { title: 'Makeup session', dataIndex: 'targetLabel' }, { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.cancelReason}</> },
+          columns={[{ title: translate("Student"), dataIndex: 'studentName' }, { title: translate("Original absence"), dataIndex: 'sessionLabel' },
+            { title: translate("Makeup session"), dataIndex: 'targetLabel' }, { title: translate("Status"), render: (_, row) => <><Tag>{translate(`status.${row.status}`, { defaultValue: row.status })}</Tag>{row.cancelReason}</> },
             { title: translate("Actions"), render: (_, row) => row.status === 'booked' && (family || ['admin', 'manager'].includes(role || '')) &&
-              <Button disabled={busy} danger onClick={() => setConfirmBooking(row)}>Cancel booking</Button> }]} /> },
-        { key: 'notifications', forceRender: true, label: 'Notifications (' + unreadCount + ')', children: <NotificationCenter onUnreadChange={setUnreadCount} /> },
+              <Button disabled={busy} danger onClick={() => setConfirmBooking(row)}>{translate("Cancel booking")}</Button> }]} /> },
+        { key: 'notifications', forceRender: true, label: translate('Notifications') + ' (' + unreadCount + ')', children: <NotificationCenter onUnreadChange={setUnreadCount} /> },
       ]} />
     </Card>}
-    <Modal title="Request leave for a session" open={requestOpen} confirmLoading={busy} onCancel={() => { if (!busy) setRequestOpen(false); }}
+    <Modal title={translate("Request leave for a session")} open={requestOpen} confirmLoading={busy} onCancel={() => { if (!busy) setRequestOpen(false); }}
       onOk={() => form.submit()}>
       <Form form={form} layout="vertical" onFinish={async values => { if (await mutate('leave-requests', values)) setRequestOpen(false); }}>
-        <Form.Item label="Child" name="studentId" rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('sessionId', undefined)}
+        <Form.Item label={translate("Child")} name="studentId" rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('sessionId', undefined)}
           options={students.map(row => ({ value: row.id, label: row.fullName }))} /></Form.Item>
         <Form.Item label={translate("Session")} name="sessionId" rules={[{ required: true }]}><Select showSearch optionFilterProp="label" disabled={!studentId}
           options={sessions.filter(row => row.active && Date.parse(row.startsAt) > Date.now() &&
@@ -140,24 +140,22 @@ export default observer(function LearningRequests() {
         <Form.Item label={translate("Reason")} name="reason" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1000} /></Form.Item>
       </Form>
     </Modal>
-    <Modal title="Reject leave request" open={!!rejection} confirmLoading={busy} onCancel={() => { if (!busy) setRejection(null); }}
+    <Modal title={translate("Reject leave request")} open={!!rejection} confirmLoading={busy} onCancel={() => { if (!busy) setRejection(null); }}
       okButtonProps={{ disabled: !rejectReason.trim() }} onOk={async () => {
         if (rejection && await mutate(`leave-requests/${rejection.id}/decision`, { status: 'rejected', reason: rejectReason })) setRejection(null);
-      }}><Input.TextArea aria-label="Rejection reason" maxLength={1000} value={rejectReason} onChange={event => setRejectReason(event.target.value)} /></Modal>
-    <Modal title="Choose a makeup session" open={!!selectedAbsence} confirmLoading={busy} okButtonProps={{ disabled: !targetSessionId || optionsLoading }}
+      }}><Input.TextArea aria-label={translate("Rejection reason")} maxLength={1000} value={rejectReason} onChange={event => setRejectReason(event.target.value)} /></Modal>
+    <Modal title={translate("Choose a makeup session")} open={!!selectedAbsence} confirmLoading={busy} okButtonProps={{ disabled: !targetSessionId || optionsLoading }}
       onCancel={() => { if (!busy) setSelectedAbsence(null); }} onOk={async () => {
         if (selectedAbsence && await mutate('makeup-bookings', { studentId: selectedAbsence.studentId,
           sourceSessionId: selectedAbsence.sourceSessionId, targetSessionId })) setSelectedAbsence(null);
       }}>
       <Typography.Paragraph>{selectedAbsence?.studentName} · {selectedAbsence?.sessionLabel}</Typography.Paragraph>
-      <Typography.Paragraph type="secondary">Choose an available session in another class at the same branch, on the same course and lesson topic.</Typography.Paragraph>
-      {optionError && <Alert type="error" message={optionError} />}
+      <Typography.Paragraph type="secondary">{translate("Choose an available session in another class at the same branch, on the same course and lesson topic.")}</Typography.Paragraph>
+      {optionError && <Alert type="error" message={translate(optionError)} />}
       <Select style={{ width: '100%' }} loading={optionsLoading} value={targetSessionId} onChange={setTargetSessionId}
-        options={options.map(row => ({ value: row.id, label: row.label }))} notFoundContent={optionsLoading ? 'Loading…' : 'No suitable sessions available'} />
+        options={options.map(row => ({ value: row.id, label: row.label }))} notFoundContent={optionsLoading ? translate("Loading…") : translate("No suitable sessions available")} />
     </Modal>
-    <Modal title="Cancel makeup booking?" open={!!confirmBooking} confirmLoading={busy} onCancel={() => { if (!busy) setConfirmBooking(null); }}
-      onOk={async () => { if (confirmBooking && await mutate(`makeup-bookings/${confirmBooking.id}/cancel`)) setConfirmBooking(null); }}>
-      The reserved seat will be released. You can choose another eligible session before it starts.
-    </Modal>
+    <Modal title={translate("Cancel makeup booking?")} open={!!confirmBooking} confirmLoading={busy} onCancel={() => { if (!busy) setConfirmBooking(null); }}
+      onOk={async () => { if (confirmBooking && await mutate(`makeup-bookings/${confirmBooking.id}/cancel`)) setConfirmBooking(null); }}>{translate("The reserved seat will be released. You can choose another eligible session before it starts.")}</Modal>
   </div>;
 });

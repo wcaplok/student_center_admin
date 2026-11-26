@@ -14,9 +14,10 @@ export const HomeRedirect = observer(function HomeRedirect() {
   return <Navigate to={UserStore.hasRole('student') ? '/my-profile' : UserStore.hasAnyRole(['admin', 'teacher']) ? '/dashboard' : '/center'} replace />;
 });
 export const RoleGuard = observer(function RoleGuard({ roles, children }: { roles: Role[]; children: React.ReactNode }) {
+  const { t: translate } = useTranslation();
   const { UserStore } = useStore();
   const navigate = useNavigate();
-  if (!UserStore.hasAnyRole(roles)) return <Result status="403" title="Access denied" subTitle="Your role does not have access to this page." extra={<Button type="primary" onClick={() => navigate('/')}>Go to my home</Button>} />;
+  if (!UserStore.hasAnyRole(roles)) return <Result status="403" title={translate("Access denied")} subTitle="Your role does not have access to this page." extra={<Button type="primary" onClick={() => navigate('/')}>{translate("Go to my home")}</Button>} />;
   return <>{children}</>;
 });
 export default observer(function AuthGate() {
@@ -46,7 +47,7 @@ export default observer(function AuthGate() {
     return () => { disposed = true; request?.abort(); window.removeEventListener('session-expired', signOut); window.removeEventListener('focus', verify); };
   }, [token, revision, navigate, UserStore]);
   if (!token) return <Navigate to="/auth/login" replace />;
-  if (error) return <Result status="warning" title="Unable to connect to the API" subTitle={error} extra={<Button onClick={() => { setError(''); setRevision(x => x + 1); }}>{translate("Retry")}</Button>} />;
+  if (error) return <Result status="warning" title={translate("Unable to connect to the API")} subTitle={error} extra={<Button onClick={() => { setError(''); setRevision(x => x + 1); }}>{translate("Retry")}</Button>} />;
   if (!ready) return <div className="academic-loading"><Spin size="large" /></div>;
   return <Outlet />;
 });

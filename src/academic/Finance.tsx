@@ -53,7 +53,7 @@ export default observer(function Finance() {
   const openDetail = async (id: string) => {
     setBusy(true);
     try { setDetail(await api<Detail>('/api/v1/charges/' + id)); }
-    catch (error) { message.error(errorMessage(error)); }
+    catch (error) { message.error(translate(errorMessage(error))); }
     finally { setBusy(false); }
   };
   const openAction = (type: Action, payment?: Payment) => {
@@ -67,38 +67,38 @@ export default observer(function Finance() {
   const active = charges.filter(row => row.status !== 'void');
   return <div className="academic-page">
     <div className="academic-heading"><div><Typography.Title level={2}>{translate("Tuition & payments")}</Typography.Title>
-      <Typography.Text type="secondary">Track charges, confirmed payments and refunds in VND.</Typography.Text></div>
+      <Typography.Text type="secondary">{translate("Track charges, confirmed payments and refunds in VND.")}</Typography.Text></div>
       <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
-        {staff && <Button disabled={loading || !!error} onClick={() => setBilling(true)}>Billing plans & generation</Button>}
-        {staff && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setCreating(true); }}>Create charge</Button>}</Space>
+        {staff && <Button disabled={loading || !!error} onClick={() => setBilling(true)}>{translate("Billing plans & generation")}</Button>}
+        {staff && <Button type="primary" disabled={loading || !!error} onClick={() => { form.resetFields(); setCreating(true); }}>{translate("Create charge")}</Button>}</Space>
     </div>
-    {error ? <Alert type="error" message={error} /> : <>
+    {error ? <Alert type="error" message={translate(error)} /> : <>
       <Space wrap size="large" style={{ marginBottom: 24 }}>
-        <Statistic title="Total charges" value={active.reduce((sum, row) => sum + row.total, 0)} formatter={value => money(Number(value))} />
-        <Statistic title="Net payments" value={active.reduce((sum, row) => sum + row.paid, 0)} formatter={value => money(Number(value))} />
-        <Statistic title="Outstanding" value={active.reduce((sum, row) => sum + row.balance, 0)} formatter={value => money(Number(value))} />
+        <Statistic title={translate("Total charges")} value={active.reduce((sum, row) => sum + row.total, 0)} formatter={value => money(Number(value))} />
+        <Statistic title={translate("Net payments")} value={active.reduce((sum, row) => sum + row.paid, 0)} formatter={value => money(Number(value))} />
+        <Statistic title={translate("Outstanding")} value={active.reduce((sum, row) => sum + row.balance, 0)} formatter={value => money(Number(value))} />
       </Space>
       <Card><Table<Charge> rowKey="id" loading={loading} dataSource={charges} scroll={{ x: 'max-content' }} columns={[
         { title: translate("Student"), dataIndex: 'studentName' }, { title: translate("Class"), dataIndex: 'className' },
-        { title: translate("Description"), dataIndex: 'description' }, { title: 'Due', dataIndex: 'dueDate' },
+        { title: translate("Description"), dataIndex: 'description' }, { title: translate("Due"), dataIndex: 'dueDate' },
         { title: translate("Total"), render: (_, row) => money(row.total) }, { title: translate("Paid"), render: (_, row) => money(row.paid) },
-        { title: 'Outstanding', render: (_, row) => money(row.balance) },
-        { title: translate("Status"), render: (_, row) => <><Tag>{row.status}</Tag>{row.overdue && <Tag color="red">Overdue</Tag>}</> },
-        { title: translate("Actions"), render: (_, row) => <Button disabled={busy} onClick={() => void openDetail(row.id)}>View history</Button> },
+        { title: translate("Outstanding"), render: (_, row) => money(row.balance) },
+        { title: translate("Status"), render: (_, row) => <><Tag>{translate(`status.${row.status}`, { defaultValue: row.status })}</Tag>{row.overdue && <Tag color="red">{translate("Overdue")}</Tag>}</> },
+        { title: translate("Actions"), render: (_, row) => <Button disabled={busy} onClick={() => void openDetail(row.id)}>{translate("View history")}</Button> },
       ]} /></Card>
     </>}
-    {billing && staff && <Modal open title="Billing plans & generation" width={1200} footer={null} onCancel={() => setBilling(false)}>
+    {billing && staff && <Modal open title={translate("Billing plans & generation")} width={1200} footer={null} onCancel={() => setBilling(false)}>
       <Billing classes={classes} onGenerated={() => setRevision(value => value + 1)} />
     </Modal>}
-    <Modal title="Create tuition charge" open={creating} confirmLoading={busy} onCancel={() => { if (!busy) setCreating(false); }}
+    <Modal title={translate("Create tuition charge")} open={creating} confirmLoading={busy} onCancel={() => { if (!busy) setCreating(false); }}
       onOk={() => form.submit()}>
       <Form form={form} layout="vertical" onFinish={async values => {
         if (busy) return;
         setBusy(true);
         try {
           const created = await api<Detail>('/api/v1/charges', { method: 'POST', body: body(values) });
-          setCreating(false); setCharges(current => [...current, created]); setDetail(created); message.success('Charge created');
-        } catch (error) { message.error(errorMessage(error)); }
+          setCreating(false); setCharges(current => [...current, created]); setDetail(created); message.success(translate("Charge created"));
+        } catch (error) { message.error(translate(errorMessage(error))); }
         finally { setBusy(false); }
       }}>
         <Form.Item name="classId" label={translate("Class")} rules={[{ required: true }]}><Select onChange={() => form.setFieldValue('studentId', undefined)}
@@ -107,37 +107,37 @@ export default observer(function Finance() {
           .filter(student => enrollments.some(row => row.active && row.studentId === student.id && row.classId === classId))
           .map(row => ({ value: row.id, label: row.name }))} /></Form.Item>
         <Form.Item name="description" label={translate("Description")} rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>
-        <Form.Item name="amount" label="Amount (VND)" rules={[{ required: true }]}><InputNumber min={1} max={1000000000} precision={0} style={{ width: '100%' }} /></Form.Item>
+        <Form.Item name="amount" label={translate("Amount (VND)")} rules={[{ required: true }]}><InputNumber min={1} max={1000000000} precision={0} style={{ width: '100%' }} /></Form.Item>
         <Form.Item name="dueDate" label={translate("Due date")} rules={[{ required: true }]}><Input type="date" /></Form.Item>
       </Form>
     </Modal>
     <Modal title={detail ? `${detail.studentName} · ${detail.description}` : 'Charge history'} open={!!detail} width={950}
       onCancel={() => { if (!busy) setDetail(null); }} footer={<Space wrap><Button disabled={busy} onClick={() => setDetail(null)}>{translate("Close")}</Button>
         {detail?.canManage && detail.status !== 'void' && <>
-          <Button disabled={busy} onClick={() => openAction('edit')}>Edit details</Button>
-          <Button disabled={busy} onClick={() => openAction('adjust')}>Adjust total</Button>
-          <Button disabled={busy || detail.paid !== 0} danger onClick={() => openAction('void')}>Void charge</Button>
-          <Button type="primary" disabled={busy || detail.balance <= 0} onClick={() => openAction('payment')}>Record confirmed payment</Button>
+          <Button disabled={busy} onClick={() => openAction('edit')}>{translate("Edit details")}</Button>
+          <Button disabled={busy} onClick={() => openAction('adjust')}>{translate("Adjust total")}</Button>
+          <Button disabled={busy || detail.paid !== 0} danger onClick={() => openAction('void')}>{translate("Void charge")}</Button>
+          <Button type="primary" disabled={busy || detail.balance <= 0} onClick={() => openAction('payment')}>{translate("Record confirmed payment")}</Button>
         </>}
       </Space>}>
       {detail && <>
         <Typography.Paragraph>{detail.className} · Due {detail.dueDate} · Total {money(detail.total)} · Net paid {money(detail.paid)} · Outstanding {money(detail.balance)}</Typography.Paragraph>
         {detail.billing && <Alert type="info" style={{ marginBottom: 16 }} message={detail.billing.planName + ' · ' + detail.billing.periodStart + ' – ' + detail.billing.periodEnd}
           description={<>{detail.billing.mode === 'fixed_period' ? 'Fixed period' : 'Per scheduled session'} · {detail.billing.units} unit(s) × {money(detail.billing.rate)}
-            <br />Base {money(detail.billing.baseAmount)} · Discount {money(detail.billing.discount)} {detail.billing.discountReason}</>} />}
-        <Typography.Title level={5}>Payments and refunds</Typography.Title>
+            <br />{translate("Base") + " "}{money(detail.billing.baseAmount)} · Discount {money(detail.billing.discount)} {detail.billing.discountReason}</>} />}
+        <Typography.Title level={5}>{translate("Payments and refunds")}</Typography.Title>
         <Table<Payment> rowKey="id" dataSource={detail.payments} pagination={false} scroll={{ x: 'max-content' }} columns={[
-          { title: 'Recorded', render: (_, row) => new Date(row.recordedAt).toLocaleString() }, { title: 'Method', dataIndex: 'method' },
-          { title: 'Reference', dataIndex: 'reference' }, { title: translate("Amount"), render: (_, row) => money(row.amount) },
+          { title: translate("Recorded"), render: (_, row) => new Date(row.recordedAt).toLocaleString() }, { title: translate("Method"), dataIndex: 'method', render: (value: string) => translate(`choices.${value}`, { defaultValue: value }) },
+          { title: translate("Reference"), dataIndex: 'reference' }, { title: translate("Amount"), render: (_, row) => money(row.amount) },
           { title: translate("Refunds"), render: (_, row) => row.refunds.map(refund => <div key={refund.id}>{money(refund.amount)} · {refund.reason}</div>) },
           { title: translate("Actions"), render: (_, row) => detail.canManage && detail.status !== 'void' &&
             row.refunds.reduce((sum, refund) => sum + refund.amount, 0) < row.amount &&
-            <Button disabled={busy} onClick={() => openAction('refund', row)}>Record refund</Button> },
+            <Button disabled={busy} onClick={() => openAction('refund', row)}>{translate("Record refund")}</Button> },
         ]} />
-        <Typography.Title level={5}>Adjustments</Typography.Title>
+        <Typography.Title level={5}>{translate("Adjustments")}</Typography.Title>
         <Table rowKey="id" dataSource={detail.adjustments} pagination={false} columns={[
-          { title: 'Recorded', render: (_, row) => new Date(row.recordedAt).toLocaleString() },
-          { title: 'Change', render: (_, row) => money(row.delta) }, { title: translate("Reason"), dataIndex: 'reason' },
+          { title: translate("Recorded"), render: (_, row) => new Date(row.recordedAt).toLocaleString() },
+          { title: translate("Change"), render: (_, row) => money(row.delta) }, { title: translate("Reason"), dataIndex: 'reason' },
         ]} />
       </>}
     </Modal>
@@ -152,19 +152,19 @@ export default observer(function Finance() {
           const updated = await api<Detail>('/api/v1' + path, { method: action.type === 'edit' ? 'PUT' : 'POST',
             body: body({ ...values, chargeId: detail.id, revision: detail.revision, requestId: requestId.current }) });
           setDetail(updated); setCharges(current => current.map(row => row.id === updated.id ? updated : row));
-          setAction(null); message.success('Recorded');
-        } catch (error) { message.error(errorMessage(error)); }
+          setAction(null); message.success(translate("Recorded"));
+        } catch (error) { message.error(translate(errorMessage(error))); }
         finally { setBusy(false); }
       }}>
         {(action?.type === 'payment' || action?.type === 'refund') &&
-          <Form.Item name="amount" label="Amount (VND)" rules={[{ required: true }]}><InputNumber min={1} max={action.maximum} precision={0} style={{ width: '100%' }} /></Form.Item>}
+          <Form.Item name="amount" label={translate("Amount (VND)")} rules={[{ required: true }]}><InputNumber min={1} max={action.maximum} precision={0} style={{ width: '100%' }} /></Form.Item>}
         {action?.type === 'payment' && <>
-          <Form.Item name="method" label="Method" rules={[{ required: true }]}><Select options={[
-            { value: 'cash', label: 'Cash' }, { value: 'bank_transfer', label: 'Verified bank transfer' },
+          <Form.Item name="method" label={translate("Method")} rules={[{ required: true }]}><Select options={[
+            { value: 'cash', label: translate("Cash") }, { value: 'bank_transfer', label: translate("Verified bank transfer") },
           ]} /></Form.Item>
-          <Form.Item name="reference" label="Receipt or transfer reference"><Input maxLength={200} /></Form.Item>
+          <Form.Item name="reference" label={translate("Receipt or transfer reference")}><Input maxLength={200} /></Form.Item>
         </>}
-        {action?.type === 'adjust' && <Form.Item name="delta" label="Change in VND (negative for a reduction)" rules={[{ required: true }]}>
+        {action?.type === 'adjust' && <Form.Item name="delta" label={translate("Change in VND (negative for a reduction)")} rules={[{ required: true }]}>
           <InputNumber min={-1000000000} max={1000000000} precision={0} style={{ width: '100%' }} /></Form.Item>}
         {action?.type === 'edit' ? <>
           <Form.Item name="description" label={translate("Description")} rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>

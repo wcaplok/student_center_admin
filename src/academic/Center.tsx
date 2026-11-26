@@ -87,7 +87,7 @@ export default function Center() {
       setRevision(value => value + 1);
       message.success(translate('Record saved'));
     } catch (failure) {
-      message.error(errorMessage(failure));
+      message.error(translate(errorMessage(failure)));
     } finally {
       setSaving(false);
     }
@@ -98,7 +98,7 @@ export default function Center() {
       setRevision(value => value + 1);
       message.success(translate('Record archived'));
     } catch (failure) {
-      message.error(errorMessage(failure));
+      message.error(translate(errorMessage(failure)));
     }
   };
   const columns: ColumnsType<Row> = group.fields.filter(field => admin || manager || !field.source || field.source === 'classes').map(field => ({
@@ -129,7 +129,7 @@ export default function Center() {
     <Typography.Title level={2}>{translate("Learning center")}</Typography.Title>
     <Tabs activeKey={key} onChange={setKey} items={keys.map(name => ({ key: name, label: translate(groups[name].label) }))}
       tabBarExtraContent={canManage && <Button type="primary" disabled={loading || !!error} onClick={() => open('new')}>{translate("Add record")}</Button>} />
-    {error && <Alert type="error" showIcon message={error} action={<Button onClick={() => setRevision(value => value + 1)}>{translate("Retry")}</Button>} />}
+    {error && <Alert type="error" showIcon message={translate(error)} action={<Button onClick={() => setRevision(value => value + 1)}>{translate("Retry")}</Button>} />}
     <Table<Row> rowKey="id" loading={loading} dataSource={data[key] ?? []} columns={columns} scroll={{ x: 'max-content' }} />
     {attendanceSession && <SessionAttendance key={attendanceSession.id} sessionId={attendanceSession.id}
       topic={String(attendanceSession.topic)} onClose={() => setAttendanceSession(null)} />}

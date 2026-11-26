@@ -45,52 +45,52 @@ export default observer(function Study() {
     setBusy(true);
     try {
       await api('/api/v1/' + path, { method, ...(method === 'POST' ? { body: body({}) } : {}) });
-      setRevision(value => value + 1); message.success('Saved');
-    } catch (error) { message.error(errorMessage(error)); }
+      setRevision(value => value + 1); message.success(translate("Saved"));
+    } catch (error) { message.error(translate(errorMessage(error))); }
     finally { setBusy(false); }
   };
   const draftActions = (row: Assignment | Quiz, resource: typeof kind) => row.canManage && !row.publishedAt && <>
-    <Button disabled={busy} onClick={() => setEditor({ kind: resource, existing: row })}>Edit draft</Button>
-    <Popconfirm title="Publish to this class? Published content is retained as a fixed version." onConfirm={() => mutate(`${resource}/${row.id}/publish`)}>
+    <Button disabled={busy} onClick={() => setEditor({ kind: resource, existing: row })}>{translate("Edit draft")}</Button>
+    <Popconfirm title={translate("Publish to this class? Published content is retained as a fixed version.")} onConfirm={() => mutate(`${resource}/${row.id}/publish`)}>
       <Button type="primary" disabled={busy}>{translate("Publish")}</Button>
     </Popconfirm>
-    <Popconfirm title="Delete this draft?" onConfirm={() => mutate(`${resource}/${row.id}`, 'DELETE')}><Button danger disabled={busy}>Delete draft</Button></Popconfirm>
+    <Popconfirm title={translate("Delete this draft?")} onConfirm={() => mutate(`${resource}/${row.id}`, 'DELETE')}><Button danger disabled={busy}>{translate("Delete draft")}</Button></Popconfirm>
   </>;
   return <div className="academic-page">
     <div className="academic-heading"><div><Typography.Title level={2}>{translate("Assignments & quizzes")}</Typography.Title>
-      <Typography.Text type="secondary">Submit homework, follow feedback and take multiple-choice quizzes for your classes.</Typography.Text></div>
+      <Typography.Text type="secondary">{translate("Submit homework, follow feedback and take multiple-choice quizzes for your classes.")}</Typography.Text></div>
       <Space><Button loading={loading} onClick={() => setRevision(value => value + 1)}>{translate("Refresh")}</Button>
         {author && <Button onClick={() => setBankOpen(true)}>{translate("Question bank")}</Button>}
-        {author && <Button type="primary" disabled={loading || !!error} onClick={() => setEditor({ kind, existing: null })}>Create {kind === 'assignments' ? 'assignment' : 'quiz'}</Button>}</Space>
+        {author && <Button type="primary" disabled={loading || !!error} onClick={() => setEditor({ kind, existing: null })}>{translate("Create") + " "}{kind === 'assignments' ? 'assignment' : 'quiz'}</Button>}</Space>
     </div>
-    {error ? <Alert type="error" showIcon message={error} /> : <Card><Tabs activeKey={kind}
+    {error ? <Alert type="error" showIcon message={translate(error)} /> : <Card><Tabs activeKey={kind}
       onChange={key => setKind(key as typeof kind)} items={[
         { key: 'assignments', label: translate("Homework"), children: <Table<Assignment> rowKey="id" loading={loading} dataSource={assignments} scroll={{ x: 'max-content' }} columns={[
           { title: translate("Title"), dataIndex: 'title' }, { title: translate("Class"), dataIndex: 'className' },
           { title: translate("Deadline"), render: (_, row) => new Date(row.dueAt).toLocaleString() },
-          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
+          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? translate("Published") : translate("Draft")}</Tag> },
           { title: translate("Actions"), render: (_, row) => <Space wrap>{draftActions(row, 'assignments')}
             {row.publishedAt && <Button onClick={() => setAssignment(row)}>{row.canSubmit ? 'My work' : 'Submitted work'}</Button>}</Space> },
         ]} /> },
-        { key: 'quizzes', label: 'Multiple-choice quizzes', children: <Table<Quiz> rowKey="id" loading={loading} dataSource={quizzes} scroll={{ x: 'max-content' }} columns={[
+        { key: 'quizzes', label: translate("Multiple-choice quizzes"), children: <Table<Quiz> rowKey="id" loading={loading} dataSource={quizzes} scroll={{ x: 'max-content' }} columns={[
           { title: translate("Title"), dataIndex: 'title' }, { title: translate("Class"), dataIndex: 'className' },
-          { title: 'Window', render: (_, row) => <>{new Date(row.opensAt).toLocaleString()}<br />{new Date(row.closesAt).toLocaleString()}</> },
-          { title: 'Details', render: (_, row) => `${row.questionCount} questions · ${row.durationMinutes} min · ${row.maxAttempts} attempt(s)` },
-          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? 'Published' : 'Draft'}</Tag> },
-          { title: 'Best score', render: (_, row) => row.bestScore === null ? '—' : `${row.bestScore} / ${row.maxScore}` },
+          { title: translate("Window"), render: (_, row) => <>{new Date(row.opensAt).toLocaleString()}<br />{new Date(row.closesAt).toLocaleString()}</> },
+          { title: translate("Details"), render: (_, row) => `${row.questionCount} questions · ${row.durationMinutes} min · ${row.maxAttempts} attempt(s)` },
+          { title: translate("Status"), render: (_, row) => <Tag>{row.publishedAt ? translate("Published") : translate("Draft")}</Tag> },
+          { title: translate("Best score"), render: (_, row) => row.bestScore === null ? '—' : `${row.bestScore} / ${row.maxScore}` },
           { title: translate("Actions"), render: (_, row) => <Space wrap>{draftActions(row, 'quizzes')}
             {row.canAttempt && <Button type="primary" disabled={busy} onClick={async () => {
               setBusy(true);
               try { setAttempt(await api<QuizAttempt>(`/api/v1/quizzes/${row.id}/attempts`, { method: 'POST', body: body({}) })); }
-              catch (error) { message.error(errorMessage(error)); }
+              catch (error) { message.error(translate(errorMessage(error))); }
               finally { setBusy(false); }
-            }}>Start / continue</Button>}
+            }}>{translate("Start / continue")}</Button>}
             {row.publishedAt && <Button disabled={busy} onClick={async () => {
               setBusy(true);
               try { setAttemptList(await api<QuizAttempt[]>(`/api/v1/quizzes/${row.id}/attempts`)); }
-              catch (error) { message.error(errorMessage(error)); }
+              catch (error) { message.error(translate(errorMessage(error))); }
               finally { setBusy(false); }
-            }}>Attempts & results</Button>}
+            }}>{translate("Attempts & results")}</Button>}
           </Space> },
         ]} /> },
       ]} /></Card>}
@@ -100,15 +100,15 @@ export default observer(function Study() {
     {assignment && <SubmissionWork assignment={assignment} canSubmit={assignment.canSubmit} onClose={() => { setAssignment(null); setRevision(value => value + 1); }} />}
     {attempt && <QuizPlayer key={attempt.id} initial={attempt} studentId={UserStore.userInfo?.studentId}
       onClose={() => { setAttempt(null); setAttemptList(null); setRevision(value => value + 1); }} />}
-    <Modal title="Attempts & results" open={!!attemptList && !attempt} width={800} footer={null} onCancel={() => setAttemptList(null)}>
+    <Modal title={translate("Attempts & results")} open={!!attemptList && !attempt} width={800} footer={null} onCancel={() => setAttemptList(null)}>
       <Table<QuizAttempt> rowKey="id" dataSource={attemptList ?? []} columns={[
         { title: translate("Student"), dataIndex: 'studentName' },
         { title: translate("Status"), render: (_, row) => row.submittedAt ? 'Submitted' : 'In progress' },
         { title: translate("Score"), render: (_, row) => row.score === null ? 'Awaiting result' : `${row.score} / ${row.maxScore}` },
         { title: translate("Actions"), render: (_, row) => <Button onClick={async () => {
           try { setAttempt(await api<QuizAttempt>(`/api/v1/attempts/${row.id}`)); }
-          catch (error) { message.error(errorMessage(error)); }
-        }}>View</Button> },
+          catch (error) { message.error(translate(errorMessage(error))); }
+        }}>{translate("View")}</Button> },
       ]} />
     </Modal>
   </div>;

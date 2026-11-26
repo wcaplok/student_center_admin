@@ -39,21 +39,21 @@ export default function Reports() {
     return () => controller.abort();
   }, [kind, filters, revision]);
   const table = (data: Row[], keys: string[]) => <Table<Row> loading={loading} dataSource={data} scroll={{ x: 'max-content' }}
-    rowKey={row => String(row.id ?? row.sessionId) + ':' + row.studentId} columns={keys.map(key => ({ title: labels[key] ?? key,
+    rowKey={row => String(row.id ?? row.sessionId) + ':' + row.studentId} columns={keys.map(key => ({ title: translate(labels[key] ?? key),
       render: (_, row) => {
         const value = row[key];
-        if (value === null || value === undefined) return key === 'score' ? 'Awaiting publication' : '—';
-        if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+        if (value === null || value === undefined) return key === 'score' ? translate('Awaiting publication') : '—';
+        if (typeof value === 'boolean') return translate(value ? 'Yes' : 'No');
         if (['startsAt','submittedAt'].includes(key)) return new Date(value).toLocaleString();
         if (kind === 'finance' && typeof value === 'number') return money(value);
-        return String(value);
+        return key === 'status' && typeof value === 'string' ? translate(`status.${value}`, { defaultValue: value }) : String(value);
       } }))} />;
   return <div className="academic-page">
     <div className="academic-heading"><Typography.Title level={2}>{translate("Reports")}</Typography.Title><Button loading={loading} onClick={() => refresh(value => value + 1)}>{translate("Refresh reports")}</Button></div>
     <Card>
       <Form form={form} layout="inline" onFinish={setFilters} style={{ marginBottom: 16 }}>
         <Space wrap align="start">
-          {(['branches','classes','students'] as const).map((key, index) => <Form.Item key={key} name={['branchId','classId','studentId'][index]} label={['Branch','Class','Student'][index]}>
+          {(['branches','classes','students'] as const).map((key, index) => <Form.Item key={key} name={['branchId','classId','studentId'][index]} label={translate(['Branch','Class','Student'][index])}>
             <Select allowClear showSearch optionFilterProp="label" style={{ minWidth: 170 }} options={options?.[key].map(row => ({ value: row.id, label: row.name }))} />
           </Form.Item>)}
           <Form.Item name="from" label={translate("From")}><Input type="date" /></Form.Item><Form.Item name="to" label={translate("To")}><Input type="date" /></Form.Item>
@@ -63,13 +63,13 @@ export default function Reports() {
       <Tabs activeKey={kind} onChange={setKind} items={[{ key: 'attendance', label: translate("Attendance") }, { key: 'learning', label: translate("Learning results") },
         ...(options?.canFinance ? [{ key: 'finance', label: translate("Tuition & debt") }] : [])]} />
       <Alert type="info" style={{ marginBottom: 16 }} message={kind === 'attendance'
-        ? 'Finalized attendance only. Rate = present + late divided by all listed attendance entries, including excused absences and makeup attendance entries. Date filters use the session date.'
-        : kind === 'learning' ? 'Latest submitted homework version per student/assignment; completed quiz attempts are listed separately. Only published grades and released quiz scores are shown. Dates filter submission time.'
-        : 'Date filters select charges by due date. Totals show their current ledger balances, not cash flow within the date range. Voided charges are excluded from totals.'} />
-      {optionsError && <Alert type="error" message={"Report filters could not load: " + optionsError} />}
-      {error && <Alert type="error" message={error} />}
+        ? translate("Finalized attendance only. Rate = present + late divided by all listed attendance entries, including excused absences and makeup attendance entries. Date filters use the session date.")
+        : kind === 'learning' ? translate("Latest submitted homework version per student/assignment; completed quiz attempts are listed separately. Only published grades and released quiz scores are shown. Dates filter submission time.")
+        : translate("Date filters select charges by due date. Totals show their current ledger balances, not cash flow within the date range. Voided charges are excluded from totals.")} />
+      {optionsError && <Alert type="error" message={translate("Report filters could not load: {{error}}", { error: translate(optionsError) })} />}
+      {error && <Alert type="error" message={translate(error)} />}
       {report && <Space wrap size="large" style={{ marginBottom: 24 }}>{Object.entries(report.summary).map(([key,value]) =>
-        <Statistic key={key} title={key === 'late' && kind === 'attendance' ? 'Late' : labels[key] ?? key} value={value ?? '—'}
+        <Statistic key={key} title={key === 'late' && kind === 'attendance' ? translate("Late") : translate(labels[key] ?? key)} value={value ?? '—'}
           formatter={() => value === null ? '—' : kind === 'finance' && !['charges','voided'].includes(key) ? money(value)
             : key === 'attendanceRate' ? value.toFixed(1) : String(value)} />)}</Space>}
       {kind === 'attendance' && table(report?.entries ?? [], ['studentName','className','startsAt','topic','status','lateMinutes','makeup'])}

@@ -46,11 +46,11 @@ export default function QuizPlayer({ initial, studentId, onClose }: { initial: Q
   };
   const editable = owner && !attempt.submittedAt && seconds > 0 && !busy && !pending;
   const close = () => {
-    if (busy) { message.info('Wait for the current request to finish before closing.'); return; }
+    if (busy) { message.info(translate("Wait for the current request to finish before closing.")); return; }
     if (pending) {
-      modal.confirm({ title: 'Leave with an unsaved answer?',
+      modal.confirm({ title: translate("Leave with an unsaved answer?"),
         content: 'The unsaved choice will be discarded. You can resume your saved attempt before the deadline.',
-        okText: 'Leave without saving', onOk: onClose });
+        okText: translate("Leave without saving"), onOk: onClose });
       return;
     }
     onClose();
@@ -58,28 +58,28 @@ export default function QuizPlayer({ initial, studentId, onClose }: { initial: Q
   return <Modal title={attempt.title} open width={900} maskClosable={false} onCancel={close}
     footer={<Space wrap>
       <Button disabled={busy} onClick={close}>{translate("Close")}</Button>
-      <Button disabled={busy} onClick={() => void reload()}>Reload saved attempt</Button>
-      {!attempt.submittedAt && owner && <Popconfirm title="Submit this attempt? Unanswered questions receive zero points." onConfirm={async () => {
+      <Button disabled={busy} onClick={() => void reload()}>{translate("Reload saved attempt")}</Button>
+      {!attempt.submittedAt && owner && <Popconfirm title={translate("Submit this attempt? Unanswered questions receive zero points.")} onConfirm={async () => {
         if (busy || pending) return;
         setBusy(true); setError('');
         try { update(await api<QuizAttempt>(endpoint + '/submit', { method: 'POST', body: body({}) })); }
         catch (error) { setError(errorMessage(error)); }
         finally { setBusy(false); }
-      }}><Button type="primary" loading={busy} disabled={!!pending || seconds === 0}>Submit quiz</Button></Popconfirm>}
+      }}><Button type="primary" loading={busy} disabled={!!pending || seconds === 0}>{translate("Submit quiz")}</Button></Popconfirm>}
     </Space>}>
     <Space direction="vertical" style={{ width: '100%' }}>
       <Typography.Text>{attempt.studentName}</Typography.Text>
       {attempt.submittedAt ? <Alert type="success" message={attempt.score === null ? 'Submitted · Results will be available after the quiz closes' :
         `Score: ${attempt.score} / ${attempt.maxScore}`} description={attempt.endedReason || undefined} /> :
         <Alert type={seconds < 60 ? 'warning' : 'info'} message={`Time remaining: ${Math.floor(seconds / 60)}m ${seconds % 60}s`}
-          description="Each answer is saved automatically. Keep this page open until the saved answer is confirmed." />}
-      {error && <Alert type="error" message={error} action={pending && seconds > 0 ?
-        <Button disabled={busy} onClick={() => void saveAnswer(pending.questionId, pending.optionIds)}>Retry saving answer</Button> : undefined} />}
+          description={translate("Each answer is saved automatically. Keep this page open until the saved answer is confirmed.")} />}
+      {error && <Alert type="error" message={translate(error)} action={pending && seconds > 0 ?
+        <Button disabled={busy} onClick={() => void saveAnswer(pending.questionId, pending.optionIds)}>{translate("Retry saving answer")}</Button> : undefined} />}
       {attempt.questions.map((question, index) => {
         const selected = pending?.questionId === question.id ? pending.optionIds :
           attempt.answers.find(row => row.questionId === question.id)?.optionIds ?? [];
         const options = question.options.map(option => ({ value: option.id, label: <>{option.text}
-          {question.correctOptionIds?.includes(option.id) && <Tag color="green">Correct answer</Tag>}</> }));
+          {question.correctOptionIds?.includes(option.id) && <Tag color="green">{translate("Correct answer")}</Tag>}</> }));
         return <div key={question.id} style={{ borderBottom: '1px solid var(--ant-color-border, #ddd)', padding: '16px 0' }}>
           <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}><strong>{index + 1}. {question.prompt}</strong> ({question.points} points)</Typography.Paragraph>
           {question.multiple ? <Checkbox.Group style={{ display: 'flex', flexDirection: 'column', gap: 12 }} options={options}

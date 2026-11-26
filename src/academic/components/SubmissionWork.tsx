@@ -79,7 +79,7 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
     try {
       if (file.mime.startsWith('image/')) setPreview(URL.createObjectURL(await readStudyFile(file)));
       else await downloadStudyFile(file);
-    } catch (error) { message.error(errorMessage(error)); }
+    } catch (error) { message.error(translate(errorMessage(error))); }
   };
   const canWrite = canSubmit && (!own?.versions.length || assignment.allowResubmit) &&
     (assignment.allowLate || Date.now() <= Date.parse(assignment.dueAt));
@@ -87,66 +87,66 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
   return <>
     <Modal title={assignment.title} open width={950} onCancel={() => { if (!busy) onClose(); }} footer={<Button disabled={busy} onClick={onClose}>{translate("Close")}</Button>}>
       <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{assignment.instructions}</Typography.Paragraph>
-      <Typography.Paragraph type="secondary">Due {new Date(assignment.dueAt).toLocaleString()} · Maximum score {assignment.maxScore}</Typography.Paragraph>
-      {error && <Alert type="error" message={error} action={<Button disabled={busy} onClick={() => setRevision(value => value + 1)}>Reload saved work</Button>} />}
+      <Typography.Paragraph type="secondary">{translate("Due") + " "}{new Date(assignment.dueAt).toLocaleString()} · Maximum score {assignment.maxScore}</Typography.Paragraph>
+      {error && <Alert type="error" message={translate(error)} action={<Button disabled={busy} onClick={() => setRevision(value => value + 1)}>{translate("Reload saved work")}</Button>} />}
       {canWrite && <Space direction="vertical" style={{ width: '100%', marginBottom: 20 }}>
-        <Input.TextArea aria-label="Your answer" rows={5} maxLength={20000} value={content} disabled={loading || busy || !!pendingSubmit}
+        <Input.TextArea aria-label={translate("Your answer")} rows={5} maxLength={20000} value={content} disabled={loading || busy || !!pendingSubmit}
           onChange={event => setContent(event.target.value)} />
         <Upload multiple accept=".jpg,.jpeg,.png,.pdf" listType="picture" maxCount={5} fileList={files} disabled={loading || busy || !!pendingSubmit}
           beforeUpload={file => {
-            if (file.size > 2 * 1024 * 1024) { message.error('Each file must be at most 2 MB'); return Upload.LIST_IGNORE; }
+            if (file.size > 2 * 1024 * 1024) { message.error(translate("Each file must be at most 2 MB")); return Upload.LIST_IGNORE; }
             return false;
           }} onChange={({ fileList }) => setFiles(fileList)}
           itemRender={(node, file, fileList) => <div>{node}<Space>
             <Button size="small" disabled={busy || !!pendingSubmit || fileList[0].uid === file.uid} onClick={() => setFiles(current => {
               const next = [...current], index = next.findIndex(row => row.uid === file.uid);
               [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next;
-            })}>Move up</Button>
+            })}>{translate("Move up")}</Button>
             <Button size="small" disabled={busy || !!pendingSubmit || fileList[fileList.length - 1]?.uid === file.uid} onClick={() => setFiles(current => {
               const next = [...current], index = next.findIndex(row => row.uid === file.uid);
               [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next;
-            })}>Move down</Button>
+            })}>{translate("Move down")}</Button>
           </Space></div>}
           onPreview={file => {
             if (file.originFileObj?.type.startsWith('image/')) setPreview(URL.createObjectURL(file.originFileObj));
             else if (!file.originFileObj) void showFile({ id: file.uid, name: file.name, mime: file.type || '', size: file.size || 0 });
           }}>
-          <Button>Choose photos or PDF</Button>
+          <Button>{translate("Choose photos or PDF")}</Button>
         </Upload>
         <label>
-          <span>Take a photo on your phone</span>
-          <input aria-label="Take an assignment photo" type="file" accept="image/jpeg,image/png" capture="environment"
+          <span>{translate("Take a photo on your phone")}</span>
+          <input aria-label={translate("Take an assignment photo")} type="file" accept="image/jpeg,image/png" capture="environment"
             disabled={loading || busy || !!pendingSubmit || files.length >= 5} onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
               if (!file) return;
-              if (file.size > 2 * 1024 * 1024) { message.error('Each file must be at most 2 MB'); return; }
+              if (file.size > 2 * 1024 * 1024) { message.error(translate("Each file must be at most 2 MB")); return; }
               const uid = crypto.randomUUID();
               const upload = Object.assign(file, { uid, lastModifiedDate: new Date(file.lastModified) });
               setFiles(current => [...current, { uid, name: file.name, size: file.size, type: file.type, originFileObj: upload }].slice(0, 5));
             }} />
         </label>
-        <Typography.Text type="secondary">Up to five JPG, PNG or PDF files, 2 MB per file and 8 MB in total. The displayed order is saved with your work.</Typography.Text>
-        <Space><Button disabled={loading || busy || !!pendingSubmit} onClick={() => void saveAnswer(false)}>Save draft</Button>
+        <Typography.Text type="secondary">{translate("Up to five JPG, PNG or PDF files, 2 MB per file and 8 MB in total. The displayed order is saved with your work.")}</Typography.Text>
+        <Space><Button disabled={loading || busy || !!pendingSubmit} onClick={() => void saveAnswer(false)}>{translate("Save draft")}</Button>
           <Button type="primary" loading={busy} disabled={loading || (!content.trim() && !files.length)} onClick={() => void saveAnswer(true)}>
             {pendingSubmit ? 'Retry submission' : 'Submit assignment'}</Button></Space>
       </Space>}
       <Table rowKey={row => row.version.id} loading={loading} dataSource={versions} scroll={{ x: 'max-content' }} columns={[
         { title: translate("Student"), render: (_, row) => row.submission.studentName },
-        { title: 'Submitted', render: (_, row) => new Date(row.version.submittedAt).toLocaleString() },
-        { title: 'Timing', render: (_, row) => <Tag color={row.version.late ? 'orange' : 'green'}>{row.version.late ? 'Late' : 'On time'}</Tag> },
+        { title: translate("Submitted"), render: (_, row) => new Date(row.version.submittedAt).toLocaleString() },
+        { title: translate("Timing"), render: (_, row) => <Tag color={row.version.late ? 'orange' : 'green'}>{row.version.late ? translate("Late") : 'On time'}</Tag> },
         { title: translate("Score"), render: (_, row) => row.version.grade ? `${row.version.grade.score} / ${assignment.maxScore}${row.version.grade.publishedAt ? '' : ' (draft)'}` : 'Awaiting result' },
         { title: translate("Actions"), render: (_, row) => <Button onClick={() => {
           gradeForm.resetFields(); gradeForm.setFieldsValue({ score: row.version.grade?.score, feedback: row.version.grade?.feedback ?? '',
             publish: !!row.version.grade?.publishedAt });
           setSelected(row);
-        }}>View work</Button> },
+        }}>{translate("View work")}</Button> },
       ]} />
     </Modal>
     <Modal title={selected ? `${selected.submission.studentName} · Submitted work` : 'Submitted work'} open={!!selected}
       width={760} onCancel={() => { if (!busy) setSelected(null); }} footer={<Space>
         <Button disabled={busy} onClick={() => setSelected(null)}>{translate("Close")}</Button>
-        {selected?.submission.canGrade && <Button type="primary" loading={busy} onClick={() => gradeForm.submit()}>Save grade</Button>}
+        {selected?.submission.canGrade && <Button type="primary" loading={busy} onClick={() => gradeForm.submit()}>{translate("Save grade")}</Button>}
       </Space>}>
       <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{selected?.version.content}</Typography.Paragraph>
       <Space wrap>{selected?.version.files.map(file => <Button key={file.id} onClick={() => void showFile(file)}>{file.name}</Button>)}</Space>
@@ -158,17 +158,17 @@ export default function SubmissionWork({ assignment, canSubmit, onClose }: { ass
             method: 'POST', body: body({ ...values, versionId: selected.version.id, gradeRevision: selected.version.gradeRevision }),
           });
           setRows(current => current.map(row => row.id === updated.id ? updated : row));
-          setSelected(null); message.success('Grade saved');
-        } catch (error) { message.error(errorMessage(error)); }
+          setSelected(null); message.success(translate("Grade saved"));
+        } catch (error) { message.error(translate(errorMessage(error))); }
         finally { setBusy(false); }
       }}>
         <Form.Item name="score" label={`Score (maximum ${assignment.maxScore})`} rules={[{ required: true }]}><InputNumber min={0} max={assignment.maxScore} /></Form.Item>
         <Form.Item name="feedback" label={translate("Feedback")}><Input.TextArea maxLength={4000} /></Form.Item>
-        <Form.Item name="publish" label="Publish result to student and parents" valuePropName="checked"><Switch /></Form.Item>
+        <Form.Item name="publish" label={translate("Publish result to student and parents")} valuePropName="checked"><Switch /></Form.Item>
       </Form> : selected?.version.grade && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', marginTop: 16 }}>{translate("Score")}{selected.version.grade.score} / {assignment.maxScore}<br />{selected.version.grade.feedback}
       </Typography.Paragraph>}
     </Modal>
-    <Modal title="Photo preview" open={!!preview} footer={null} onCancel={() => setPreview(undefined)}>
+    <Modal title={translate("Photo preview")} open={!!preview} footer={null} onCancel={() => setPreview(undefined)}>
       {preview && <img src={preview} alt="Assignment page" style={{ maxWidth: '100%' }} />}
     </Modal>
   </>;
