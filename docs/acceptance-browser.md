@@ -46,3 +46,7 @@ Chrome headless chạy trên web và API QA localhost với SQLite riêng và d�
 4. Phụ huynh chọn học bù. Trong dữ liệu thử có một buổi cùng lớp và một buổi ở lớp khác phù hợp. Danh sách chỉ hiện buổi lớp khác. Đăng ký xuất hiện trên web và lưu đúng ID buổi gốc, ID buổi học bù.
 
 Lượt này kiểm tra việc đặt chỗ học bù. Chưa kiểm tra điểm danh tại buổi học bù, Zalo, hoặc khôi phục trên môi trường triển khai. Các thay đổi dữ liệu chỉ diễn ra trong môi trường QA.
+
+### Chốt điểm danh tại buổi học bù
+
+Chạy lại kịch bản trên Chrome với API/SQLite QA riêng, rồi tiếp tục tại lớp nhận học bù. Học sinh hiện trong bảng điểm danh cùng liên kết đăng ký. Giáo viên đánh dấu có mặt và lưu nháp. API vẫn trả đăng ký ở trạng thái booked. Khi chốt điểm danh, API chuyển đăng ký sang completed. Buổi gốc giữ trạng thái vắng có phép và có trạng thái học bù completed. Tài khoản phụ huynh thấy kết quả trên web, còn API trả cùng trạng thái cho tài khoản học sinh. Lượt này dùng giao diện tiếng Anh và chưa thử chốt với trạng thái vắng tại buổi học bù qua giao diện.
