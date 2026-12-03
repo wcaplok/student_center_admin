@@ -35,3 +35,14 @@ Chưa nghiệm thu browser toàn bộ CRUD, camera/file upload, làm quiz khi m�
 - Chrome headless, API và web riêng trên localhost, SQLite với dữ liệu giả. Sáu vai trò đều mở được màn hình nghỉ học và học bù với các nhãn Yêu cầu xin nghỉ, Học bù và Thông báo bằng tiếng Việt. Tạo phiên qua API để kiểm tra màn hình theo vai trò.
 - Giáo viên và trợ giảng bị chặn khi mở trực tiếp trang học phí. Tiêu đề và mô tả từ chối truy cập đã được dịch.
 - Bộ kiểm thử API đạt 60, bỏ qua 48 bài dành riêng cho PostgreSQL. Chưa kiểm tra các thao tác thay đổi dữ liệu qua trình duyệt trong đợt này. Bài kiểm thử API có kịch bản duyệt nghỉ, chốt điểm danh và chống đăng ký học bù trùng. Chưa kiểm tra khôi phục trên môi trường triển khai.
+
+## Nghiệm thu luồng xin nghỉ, điểm danh và học bù — 2026-12-03
+
+Chrome headless chạy trên web và API QA localhost với SQLite riêng và dữ liệu giả. Tạo danh mục, lớp, lịch và tài khoản mẫu qua API. Thực hiện bốn thao tác nghiệp vụ qua giao diện tiếng Anh và đối chiếu dữ liệu qua API.
+
+1. Phụ huynh chọn học sinh và buổi học, nhập lý do rồi gửi đơn. Đơn xuất hiện trong danh sách và liên kết đúng buổi gốc.
+2. Giáo viên duyệt đơn. Trạng thái lưu là approved, lý do xin nghỉ xuất hiện trên bảng điểm danh.
+3. Giáo viên nhập nội dung đã dạy, chọn vắng có phép và chốt điểm danh. API xác nhận buổi học đã chốt và trạng thái là excused.
+4. Phụ huynh chọn học bù. Trong dữ liệu thử có một buổi cùng lớp và một buổi ở lớp khác phù hợp. Danh sách chỉ hiện buổi lớp khác. Đăng ký xuất hiện trên web và lưu đúng ID buổi gốc, ID buổi học bù.
+
+Lượt này kiểm tra việc đặt chỗ học bù. Chưa kiểm tra điểm danh tại buổi học bù, Zalo, hoặc khôi phục trên môi trường triển khai. Các thay đổi dữ liệu chỉ diễn ra trong môi trường QA.
