@@ -29,7 +29,7 @@ export default observer(function Dashboard() {
   const refresh = <Button type="text" icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(x => x + 1)}>{translate("Refresh")}</Button>;
   return <div className="academic-page student-overview">
     <div className="academic-heading"><div><Typography.Title level={2}>{translate("Academic overview")}</Typography.Title><Typography.Text type="secondary">{translate("Welcome back,") + " "}{UserStore.userName}{translate(". Here is your student community at a glance.")}</Typography.Text></div>{refresh}</div>
-    <Alert type="info" showIcon message={translate("Student management workspace")} description={isAdmin ? 'Manage student records, create accounts, and assign access from the Administration menu.' : 'You can view and update student records. Adding, deleting, and account administration are reserved for administrators.'} />
+    <Alert type="info" showIcon message={translate("Student management workspace")} description={isAdmin ? translate("Manage student records, create accounts, and assign access from the Administration menu.") : translate("You can view and update student records. Adding, deleting, and account administration are reserved for administrators.")} />
     {error && <Alert type="error" showIcon message={translate(error)} action={<Button onClick={() => setRevision(x => x + 1)}>{translate("Retry")}</Button>} />}
     {loading && !data ? <Skeleton active /> : data && !error && <>
       <Row gutter={[24, 24]}>{[

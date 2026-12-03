@@ -29,3 +29,9 @@ Ngày: 2026-11-12. Kiểm tra thủ công qua browser automation trên API/web r
 ## Giới hạn còn lại
 
 Chưa nghiệm thu browser toàn bộ CRUD, camera/file upload, làm quiz khi mất mạng, hoặc mọi chiều màn hình. Chưa chạy mobile app, test tải, backup/restore môi trường thật, HTTPS hay provider Zalo/push/payment. Không ghi giai đoạn này là production-ready. Kết quả tự động gần nhất vẫn là QA-01: PostgreSQL 59/59, SQLite 55 pass +4 skip; không chạy lại chỉ vì thêm tài liệu/ảnh.
+
+## Kiểm tra lại giao diện tiếng Việt — 2026-12-03
+
+- Chrome headless, API và web riêng trên localhost, SQLite với dữ liệu giả. Sáu vai trò đều mở được màn hình nghỉ học và học bù với các nhãn Yêu cầu xin nghỉ, Học bù và Thông báo bằng tiếng Việt. Tạo phiên qua API để kiểm tra màn hình theo vai trò.
+- Giáo viên và trợ giảng bị chặn khi mở trực tiếp trang học phí. Tiêu đề và mô tả từ chối truy cập đã được dịch.
+- Bộ kiểm thử API đạt 60, bỏ qua 48 bài dành riêng cho PostgreSQL. Chưa kiểm tra các thao tác thay đổi dữ liệu qua trình duyệt trong đợt này. Bài kiểm thử API có kịch bản duyệt nghỉ, chốt điểm danh và chống đăng ký học bù trùng. Chưa kiểm tra khôi phục trên môi trường triển khai.
