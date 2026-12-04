@@ -19,7 +19,7 @@ export default function Login() {
     setLoading(true); setError('');
     try {
       const result = await authService.login({ ...values, loginType: 'account' });
-      UserStore.setUserInfo({ ...result.user, accessToken: result.token }); message.success(translate("Welcome back"));
+      UserStore.setUserInfo({ ...result.user, accessToken: '' }); message.success(translate("Welcome back"));
       navigate(result.user.roles.includes('student') ? '/my-profile' : result.user.roles.some(role => ['admin', 'teacher'].includes(role)) ? '/dashboard' : '/center', { replace: true });
     } catch (error) { setError(errorMessage(error)); } finally { setLoading(false); }
   };

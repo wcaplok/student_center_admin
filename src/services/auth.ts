@@ -73,27 +73,11 @@ interface TokenInfo {
 class AuthService {
   private isRefreshing: boolean = false;
 
-  async login(params: LoginParams): Promise<LoginResponse> {
-    try {
-      const response = await api<LoginResponse>('/api/auth/login', { method: 'POST', body: body(params) });
-
-      if (!response?.token || !response?.refreshToken) {
-        throw new Error('Invalid login response format');
-      }
-
-      authStorage.clearAuth();
-      authStorage.setTokenInfo({
-        token: response.token,
-        refreshToken: response.refreshToken,
-        expiresIn: response.expiresIn,
-        remember: params.remember
-      });
-
-      return response;
-    } catch (error) {
-      console.error('Login failed:', error);
-      throw error;
-    }
+  async login(params: LoginParams): Promise<Pick<LoginResponse, 'expiresIn' | 'user'>> {
+    authStorage.clearAuth();
+    return api('/api/auth/login', {
+      method: 'POST', headers: { 'X-Session-Mode': 'cookie' }, body: body(params),
+    });
   }
 
   async logout(): Promise<void> {
@@ -121,10 +105,7 @@ class AuthService {
   }
 
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-    await request.post('/api/auth/change-password', {
-      oldPassword,
-      newPassword
-    });
+    await api('/api/auth/change-password', { method: 'POST', body: body({ oldPassword, newPassword }) });
   }
 
   getToken(): string | null {

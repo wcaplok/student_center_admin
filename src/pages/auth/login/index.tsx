@@ -72,7 +72,7 @@ const LoginPage: React.FC = observer(() => {
             const userInfo = {
                 ...response.user,
                 roles: response.user.roles || [],
-                accessToken: response.token,
+                accessToken: '',
                 dynamicRoutesList: response.user.dynamicRoutesList || [],
                 permissions: response.user.permissions || []
             };

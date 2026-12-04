@@ -1,5 +1,3 @@
-import { authStorage } from '@/utils/storage/authStorage';
-
 export type Role = 'admin' | 'teacher' | 'student' | 'manager' | 'assistant' | 'parent';
 export type StudentStatus = 'active' | 'graduated' | 'suspended';
 export interface Student {
@@ -59,10 +57,10 @@ export class ApiError extends Error {
 // FE and BE communicate only through HTTP. VITE_API_URL may be an absolute API
 // origin for separate hosting, or empty to use the development/reverse proxy.
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = authStorage.getToken();
   const response = await fetch(`${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}${path}`, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...options.headers },
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok || payload?.code !== 200) {
