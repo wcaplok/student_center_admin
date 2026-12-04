@@ -1,11 +1,28 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, Checkbox, Modal, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Checkbox, Modal, Table, Tooltip, Typography, theme } from 'antd';
+import { CheckCircleOutlined, CloseCircleOutlined, EditOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
 import { api, body, errorMessage } from '@/services/academic';
 import type { RoleDefinition } from '@/services/academic';
 
 const actions = { read: 'View', 'read-own': 'View own profile', create: 'Add', edit: 'Edit', delete: 'Delete' } as const;
 type StudentPermission = keyof typeof actions;
+
+const permissionIcons = {
+  Allowed: CheckCircleOutlined, Denied: CloseCircleOutlined, 'Own only': UserOutlined, Protected: LockOutlined,
+};
+
+function PermissionIcon({ status }: { status: keyof typeof permissionIcons }) {
+  const { t: translate } = useTranslation();
+  const { token } = theme.useToken();
+  const Icon = permissionIcons[status];
+  const color = { Allowed: token.colorSuccess, Denied: token.colorTextSecondary,
+    'Own only': token.colorInfo, Protected: token.colorTextSecondary }[status];
+  const label = translate(status);
+  return <Tooltip title={label}>
+    <span role="img" aria-label={label} style={{ color, fontSize: 17 }}><Icon aria-hidden /></span>
+  </Tooltip>;
+}
 
 export default function Roles() {
   const { t: translate } = useTranslation();
@@ -46,11 +63,19 @@ export default function Roles() {
     <Card>{error && <Alert type="error" message={translate(error)} action={<Button onClick={() => setRevision(x => x + 1)}>{translate("Retry")}</Button>} />}
       <Table<RoleDefinition> rowKey="code" dataSource={error ? [] : roles} loading={loading} pagination={false} scroll={{ x: 950 }} columns={[
         { title: translate("Role"), dataIndex: 'name', width: 150, render: (name: string) => translate(name) }, { title: translate("Record access"), dataIndex: 'scope', width: 160, render: (scope: string) => translate(scope) },
-        ...['read', 'create', 'edit', 'delete'].map(action => ({ title: translate(actions[action as StudentPermission]), key: action, width: 100, render: (_: unknown, role: RoleDefinition) => role.permissions.includes(action) ? <Tag color="green">{translate("Allowed")}</Tag> : action === 'read' && role.permissions.includes('read-own') ? <Tag color="blue">{translate("Own only")}</Tag> : <Tag>{translate("Denied")}</Tag> })),
-        { title: translate("Manage accounts"), key: 'accounts', render: (_, role) => role.code === 'admin' ? <Tag color="green">{translate("Allowed")}</Tag> : <Tag>{translate("Denied")}</Tag> },
-        { title: translate("Actions"), key: 'actions', render: (_, role) => role.configurablePermissions?.length
-          ? <Button onClick={() => { setSelected(role); setPermissions(role.permissions); setSaveError(''); }}>{translate("Edit permissions")}</Button>
-          : <Tag>{translate("Protected")}</Tag> },
+        ...(['read', 'create', 'edit', 'delete'] as const).map(action => ({
+          title: translate(actions[action]), key: action, width: 100, align: 'center' as const,
+          render: (_: unknown, role: RoleDefinition) => <PermissionIcon status={role.permissions.includes(action)
+            ? 'Allowed' : action === 'read' && role.permissions.includes('read-own') ? 'Own only' : 'Denied'} />,
+        })),
+        { title: translate("Manage accounts"), key: 'accounts', align: 'center',
+          render: (_, role) => <PermissionIcon status={role.code === 'admin' ? 'Allowed' : 'Denied'} /> },
+        { title: translate("Actions"), key: 'actions', align: 'center', render: (_, role) => role.configurablePermissions?.length
+          ? <Tooltip title={translate("Edit permissions")} trigger={['hover', 'focus']}>
+              <Button icon={<EditOutlined />} aria-label={translate("Edit permissions") + ' · ' + translate(role.name)}
+                onClick={() => { setSelected(role); setPermissions(role.permissions); setSaveError(''); }} />
+            </Tooltip>
+          : <PermissionIcon status="Protected" /> },
       ]} />
     </Card>
     {selected && <Modal open title={translate("Edit permissions") + ' · ' + translate(selected.name)}
