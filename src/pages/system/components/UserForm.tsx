@@ -40,9 +40,9 @@ const UserForm: React.FC<UserFormProps> = ({ initialValues }) => {
       <Form.Item
         name="password"
         label="Password"
-        tooltip="Leave blank to use the default password: 123456"
+        rules={[{ required: !initialValues, min: 8 }]}
       >
-        <Input.Password placeholder="Enter a password or leave blank to use the default" />
+        <Input.Password autoComplete="new-password" placeholder="Enter a password" />
       </Form.Item>
 
       <Form.Item

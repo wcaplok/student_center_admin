@@ -6,7 +6,7 @@ import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { authService } from '@/services/auth';
-import { errorMessage } from '@/services/academic';
+import { ApiError } from '@/services/academic';
 
 export default function Login() {
   const { t: translate } = useTranslation();
@@ -21,7 +21,11 @@ export default function Login() {
       const result = await authService.login({ ...values, loginType: 'account' });
       UserStore.setUserInfo({ ...result.user, accessToken: '' }); message.success(translate("Welcome back"));
       navigate(result.user.roles.includes('student') ? '/my-profile' : result.user.roles.some(role => ['admin', 'teacher'].includes(role)) ? '/dashboard' : '/center', { replace: true });
-    } catch (error) { setError(errorMessage(error)); } finally { setLoading(false); }
+    } catch (error) { setError(error instanceof ApiError && error.status === 429
+        ? 'Too many sign-in attempts. Try again later.'
+        : error instanceof ApiError && error.status === 401
+          ? 'Incorrect username or password.'
+          : 'Unable to sign in. Please try again.'); } finally { setLoading(false); }
   };
   return <div className="academic-login"><div className="academic-login-intro"><div className="academic-brand"><img src={logo} alt="" width={40} height={40} style={{ objectFit: 'contain' }} /> Student Admin</div><Typography.Title>{translate("One place for your")}<br />{translate("student community.")}</Typography.Title><Typography.Paragraph>{translate("Keep academic records organized and give every person the access they need.")}</Typography.Paragraph><div className="academic-login-roles"><span>{translate("Administrator · Manage & oversee")}</span><span>{translate("Teacher · View & update")}</span><span>{translate("Student · View your own profile")}</span></div></div>
     <Card className="academic-login-card"><Typography.Title level={2}>{translate("Welcome back")}</Typography.Title><Typography.Paragraph type="secondary">{translate("Sign in with your university account.")}</Typography.Paragraph>
@@ -32,7 +36,6 @@ export default function Login() {
         <Form.Item name="remember" valuePropName="checked"><Checkbox>{translate("Keep me signed in for 7 days")}</Checkbox></Form.Item>
         <Button htmlType="submit" type="primary" size="large" block loading={loading}>{translate("Sign in")}</Button>
       </Form>
-      {import.meta.env.DEV && <Alert type="info" message={translate("Local demo accounts")} description={<span><strong>admin</strong>, <strong>teacher</strong>, or <strong>student</strong><br />{translate("Default password:") + " "}<strong>123456</strong></span>} style={{ marginTop: 24 }} />}
       <Typography.Paragraph type="secondary" style={{ marginTop: 20, marginBottom: 0 }}>{translate("Need an account or a password reset? Contact your administrator.")}</Typography.Paragraph>
     </Card>
   </div>;
