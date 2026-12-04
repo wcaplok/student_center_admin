@@ -13,7 +13,7 @@ The original template source remains in `src/pages` and `src/components`. Demo r
 | Global search | Find accessible management pages | Searches only the current role's menu; does not query or expose other students. |
 | Charts and dashboard statistic cards | Student totals, enrollment status, class and major distribution | Original dashboard composition reused with `/api/overview` data. No fake order, sales, or traffic figures. |
 | Login, account profile, password-change patterns | Account sign-in and credential maintenance | Real session-based API, scrypt password hashes, session revocation on password/access changes. Original public registration, mobile login, and QR demo routes are not exposed. |
-| Permission display patterns | Hide unavailable actions and explain each role | Page guards, server-owned permissions, and a read-only role matrix. Backend policy remains authoritative. |
+| Permission display patterns | Hide unavailable actions and explain each role | Page guards and a role matrix with configurable student record access. The API checks role limits and record scope. |
 | Basic/advanced table and form patterns | Student search, filtering, paging, detail drawer, create/edit validation; account maintenance | Existing screen patterns are applied to the actual student/account API. New field names and server validation follow the academic data model. |
 
 ## Useful next integrations, with required supporting work

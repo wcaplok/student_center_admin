@@ -89,8 +89,6 @@ export default observer(function Students() {
     <div className="academic-heading"><div><Typography.Title level={2}>{translate("Students")}</Typography.Title><Typography.Text type="secondary">{translate("Manage student records, academic information, and enrollment.")}</Typography.Text></div>
       {canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>{translate("Add student")}</Button>}
     </div>
-    {!canDelete && <Alert type="info" showIcon message={canEdit ? 'Teacher access' : 'Scoped access'}
-      description={canEdit ? 'You can view and update student records. Only administrators can add or delete students and manage accounts.' : 'You can view students within your assigned scope.'} />}
     <Card>
       <Space wrap style={{ marginBottom: 20, width: '100%' }}>
         <Input.Search prefix={<SearchOutlined />} placeholder={translate("Search ID, name, email, or class")} aria-label={translate("Search students")} value={search} onChange={e => setSearch(e.target.value)} onSearch={value => setQuery(q => ({ ...q, search: value.trim(), current: 1 }))} allowClear style={{ width: 310, maxWidth: '100%' }} />

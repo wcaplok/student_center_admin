@@ -39,6 +39,7 @@ export interface RoleDefinition {
   name: string;
   description: string;
   permissions: string[];
+  configurablePermissions: string[];
   scope: string;
 }
 export interface Overview {

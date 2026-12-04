@@ -27,7 +27,7 @@ export default function Login() {
           ? 'Incorrect username or password.'
           : 'Unable to sign in. Please try again.'); } finally { setLoading(false); }
   };
-  return <div className="academic-login"><div className="academic-login-intro"><div className="academic-brand"><img src={logo} alt="" width={40} height={40} style={{ objectFit: 'contain' }} /> Student Admin</div><Typography.Title>{translate("One place for your")}<br />{translate("student community.")}</Typography.Title><Typography.Paragraph>{translate("Keep academic records organized and give every person the access they need.")}</Typography.Paragraph><div className="academic-login-roles"><span>{translate("Administrator · Manage & oversee")}</span><span>{translate("Teacher · View & update")}</span><span>{translate("Student · View your own profile")}</span></div></div>
+  return <div className="academic-login"><div className="academic-login-intro"><div className="academic-brand"><img src={logo} alt="" width={40} height={40} style={{ objectFit: 'contain' }} /> Student Admin</div><Typography.Title>{translate("One place for your")}<br />{translate("student community.")}</Typography.Title><Typography.Paragraph>{translate("Keep academic records organized and give every person the access they need.")}</Typography.Paragraph></div>
     <Card className="academic-login-card"><Typography.Title level={2}>{translate("Welcome back")}</Typography.Title><Typography.Paragraph type="secondary">{translate("Sign in with your university account.")}</Typography.Paragraph>
       {error && <Alert showIcon type="error" message={translate(error)} style={{ marginBottom: 20 }} />}
       <Form layout="vertical" onFinish={login} initialValues={{ remember: false }} requiredMark={false}>
