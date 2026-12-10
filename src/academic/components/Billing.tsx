@@ -5,6 +5,8 @@ import { Alert, Button, Checkbox, Form, Input, InputNumber, Modal, Select, Space
 import { api, body, errorMessage } from '@/services/academic';
 import type { BillingDiscount, BillingItem, BillingPlan, BillingPreview, BillingRun } from '@/services/billing';
 
+import { systemSettingsPath, type SystemSettings } from '@/services/systemSettings';
+
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
 const modes = [{ value: 'fixed_period', label: 'Fixed amount per period' }, { value: 'per_session', label: 'Rate × eligible scheduled sessions' }];
 const policy = (mode?: string) => mode === 'fixed_period'
@@ -18,6 +20,7 @@ export default function Billing({ classes, onGenerated }: {
   const today = centerToday();
   const [year, month] = today.split('-').map(Number);
   const periodEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  const [tuitionMode, setTuitionMode] = useState<SystemSettings['tuitionMode']>('per_session');
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [runs, setRuns] = useState<BillingRun[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,15 +45,16 @@ export default function Billing({ classes, onGenerated }: {
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError('');
     Promise.all([api<BillingPlan[]>('/api/v1/billing-plans', { signal: controller.signal }),
-      api<BillingRun[]>('/api/v1/billing/runs', { signal: controller.signal })])
-      .then(([plans, runs]) => { if (!controller.signal.aborted) { setPlans(plans); setRuns(runs); } })
+      api<BillingRun[]>('/api/v1/billing/runs', { signal: controller.signal }),
+      api<Pick<SystemSettings, 'tuitionMode'>>(systemSettingsPath, { signal: controller.signal })])
+      .then(([plans, runs, settings]) => { if (!controller.signal.aborted) { setPlans(plans); setRuns(runs); setTuitionMode(settings.tuitionMode); } })
       .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [refresh]);
   const openPlan = (plan: BillingPlan | 'new') => {
     setEditing(plan); setEditorError(''); planForm.resetFields();
-    planForm.setFieldsValue(plan === 'new' ? { mode: 'per_session' } : plan);
+    planForm.setFieldsValue(plan === 'new' ? { mode: tuitionMode } : plan);
   };
   const updateDiscount = (row: BillingItem, change: Partial<BillingDiscount>) => {
     setDiscounts(current => {

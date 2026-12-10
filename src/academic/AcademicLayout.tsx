@@ -32,6 +32,7 @@ export default observer(function AcademicLayout() {
     ...(['admin', 'manager', 'parent'].includes(role || '') ? [{ path: '/finance', meta: { title: 'Tuition & payments', icon: <ReadOutlined /> } }] : []),
     ...(role === 'admin' ? [{ path: '/system', meta: { title: 'Administration', icon: <SettingOutlined /> }, children: [
       { path: '/system/user', meta: { title: 'Accounts & access', icon: <UserOutlined /> } },
+      { path: '/system/settings', meta: { title: 'System settings', icon: <SettingOutlined /> } },
       { path: '/system/role', meta: { title: 'Roles & permissions', icon: <LockOutlined /> } },
     ] }] : []),
   ], [role]);
